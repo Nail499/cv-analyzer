@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVPro — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-50:#f0fdf4;--green-100:#dcfce7;--green-200:#bbf7d0;
+    --green-400:#4ade80;--green-500:#22c55e;--green-600:#16a34a;
+    --green-700:#15803d;--green-800:#166534;--green-900:#14532d;
+    --white:#ffffff;--gray-50:#f9fafb;--gray-100:#f3f4f6;
+    --gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-400:#9ca3af;
+    --gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;
+    --gray-800:#1f2937;--gray-900:#111827;
+    --red-50:#fef2f2;--red-200:#fecaca;--red-500:#ef4444;
+    --amber-50:#fffbeb;--amber-200:#fde68a;--amber-600:#d97706;
+    --blue-50:#eff6ff;--blue-200:#bfdbfe;--blue-600:#2563eb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--gray-50);color:var(--gray-900);display:flex;min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:240px;background:white;border-right:1px solid var(--gray-100);
+    display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;
+  }
+  .sidebar-logo{
+    padding:20px 24px;border-bottom:1px solid var(--gray-100);
+    display:flex;align-items:center;gap:10px;
+  }
+  .sidebar-logo-icon{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--green-500),var(--green-700));
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sidebar-logo-icon svg{width:18px;height:18px;fill:white;}
+  .sidebar-logo-text{font-size:18px;font-weight:800;letter-spacing:-0.5px;}
+  .sidebar-logo-text span{color:var(--green-600);}
+  .sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+  .nav-section-label{
+    font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--gray-400);padding:0 12px;margin-bottom:8px;margin-top:16px;
+  }
+  .nav-section-label:first-child{margin-top:0;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:8px;cursor:pointer;
+    font-size:14px;font-weight:500;color:var(--gray-600);
+    transition:all 0.15s;border:none;background:none;width:100%;text-align:left;
+    font-family:inherit;
+  }
+  .nav-item:hover{background:var(--gray-50);color:var(--gray-900);}
+  .nav-item.active{background:var(--green-50);color:var(--green-700);font-weight:600;}
+  .nav-item svg{width:18px;height:18px;flex-shrink:0;}
+  .sidebar-bottom{padding:16px 12px;border-top:1px solid var(--gray-100);}
+  .user-card{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:8px;cursor:pointer;
+    transition:background 0.15s;
+  }
+  .user-card:hover{background:var(--gray-50);}
+  .user-avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--green-100);border:2px solid var(--green-200);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--green-700);flex-shrink:0;
+  }
+  .user-info{flex:1;min-width:0;}
+  .user-name{font-size:13px;font-weight:600;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-email{font-size:11px;color:var(--gray-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .logout-btn{
+    background:none;border:none;cursor:pointer;padding:4px;
+    color:var(--gray-400);transition:color 0.15s;
+  }
+  .logout-btn:hover{color:var(--red-500);}
+
+  /* MAIN */
+  .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+  .topbar{
+    background:white;border-bottom:1px solid var(--gray-100);
+    padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:40;
+  }
+  .topbar-title{font-size:18px;font-weight:700;color:var(--gray-900);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .page-content{padding:32px;flex:1;}
+
+  /* CARDS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;}
+  .stat-card{
+    background:white;border:1px solid var(--gray-100);border-radius:12px;
+    padding:20px 24px;
+  }
+  .stat-card-label{font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+  .stat-card-value{font-size:28px;font-weight:800;color:var(--gray-900);font-family:'Fraunces',serif;letter-spacing:-1px;}
+  .stat-card-value.green{color:var(--green-600);}
+  .stat-card-sub{font-size:12px;color:var(--gray-400);margin-top:4px;}
+
+  /* SECTION CARDS */
+  .card{background:white;border:1px solid var(--gray-100);border-radius:14px;overflow:hidden;}
+  .card-header{
+    padding:20px 24px;border-bottom:1px solid var(--gray-100);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .card-title{font-size:16px;font-weight:700;color:var(--gray-900);}
+  .card-sub{font-size:13px;color:var(--gray-400);margin-top:2px;}
+  .card-body{padding:24px;}
+
+  /* UPLOAD ZONE */
+  .upload-zone{
+    border:2px dashed var(--gray-200);border-radius:12px;
+    padding:48px 24px;text-align:center;cursor:pointer;
+    transition:all 0.2s;
+  }
+  .upload-zone:hover,.upload-zone.dragover{
+    border-color:var(--green-400);background:var(--green-50);
+  }
+  .upload-icon{
+    width:56px;height:56px;border-radius:14px;
+    background:var(--green-50);border:1px solid var(--green-100);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;
+  }
+  .upload-icon svg{width:28px;height:28px;}
+  .upload-title{font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:6px;}
+  .upload-sub{font-size:13px;color:var(--gray-500);}
+  .upload-btn{
+    margin-top:20px;display:inline-flex;align-items:center;gap:8px;
+    background:var(--green-600);color:white;
+    border:none;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:600;padding:10px 24px;
+    border-radius:8px;transition:all 0.2s;
+  }
+  .upload-btn:hover{background:var(--green-700);}
+  #fileInput{display:none;}
+
+  /* PROGRESS */
+  .progress-bar-wrap{background:var(--gray-100);border-radius:100px;height:8px;overflow:hidden;margin:8px 0;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-400),var(--green-600));border-radius:100px;transition:width 0.5s ease;}
+
+  /* RESULT */
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .result-item{
+    background:var(--gray-50);border:1px solid var(--gray-100);
+    border-radius:10px;padding:16px;
+  }
+  .result-item-label{
+    font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    color:var(--gray-400);margin-bottom:8px;
+  }
+  .result-item-value{font-size:14px;color:var(--gray-700);line-height:1.6;}
+  .result-item.full{grid-column:1/-1;}
+  .score-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 12px;border-radius:100px;font-size:13px;font-weight:700;
+  }
+  .score-badge.high{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-200);}
+  .score-badge.mid{background:var(--amber-50);color:var(--amber-600);border:1px solid var(--amber-200);}
+  .score-badge.low{background:var(--red-50);color:var(--red-500);border:1px solid var(--red-200);}
+
+  /* HISTORY TABLE */
+  .history-table{width:100%;border-collapse:collapse;}
+  .history-table th{
+    font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+    color:var(--gray-400);padding:10px 16px;text-align:left;
+    border-bottom:1px solid var(--gray-100);
+  }
+  .history-table td{
+    padding:14px 16px;font-size:14px;color:var(--gray-700);
+    border-bottom:1px solid var(--gray-50);
+  }
+  .history-table tr:last-child td{border-bottom:none;}
+  .history-table tr:hover td{background:var(--gray-50);}
+  .history-table td button{
+    font-size:12px;font-weight:600;color:var(--green-600);
+    background:none;border:none;cursor:pointer;padding:4px 8px;
+    border-radius:6px;font-family:inherit;transition:background 0.15s;
+  }
+  .history-table td button:hover{background:var(--green-50);}
+
+  /* JOB MATCH */
+  .textarea-field{
+    width:100%;padding:12px 16px;border:1.5px solid var(--gray-200);
+    border-radius:10px;font-family:inherit;font-size:14px;
+    color:var(--gray-900);background:white;resize:vertical;
+    min-height:140px;outline:none;transition:all 0.2s;
+  }
+  .textarea-field:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(34,197,94,0.12);}
+  .select-field{
+    width:100%;padding:10px 16px;border:1.5px solid var(--gray-200);
+    border-radius:10px;font-family:inherit;font-size:14px;
+    color:var(--gray-700);background:white;outline:none;transition:all 0.2s;cursor:pointer;
+    -webkit-appearance:none;
+  }
+  .select-field:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(34,197,94,0.12);}
+  .input-field{
+    width:100%;padding:10px 16px;border:1.5px solid var(--gray-200);
+    border-radius:10px;font-family:inherit;font-size:14px;
+    color:var(--gray-900);background:white;outline:none;transition:all 0.2s;
+  }
+  .input-field:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(34,197,94,0.12);}
+  .form-label{font-size:13px;font-weight:600;color:var(--gray-700);display:block;margin-bottom:7px;}
+  .form-group{margin-bottom:18px;}
+
+  /* BUTTONS */
+  .btn-green{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--green-600);color:white;
+    border:none;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:600;padding:11px 24px;
+    border-radius:9px;transition:all 0.2s;
+  }
+  .btn-green:hover{background:var(--green-700);transform:translateY(-1px);}
+  .btn-green:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .btn-outline{
+    display:inline-flex;align-items:center;gap:8px;
+    background:white;color:var(--gray-700);
+    border:1.5px solid var(--gray-200);cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:600;padding:11px 24px;
+    border-radius:9px;transition:all 0.2s;
+  }
+  .btn-outline:hover{border-color:var(--green-400);color:var(--green-700);background:var(--green-50);}
+
+  /* EMPTY STATE */
+  .empty-state{text-align:center;padding:48px 24px;color:var(--gray-400);}
+  .empty-state svg{width:40px;height:40px;margin-bottom:12px;opacity:0.5;}
+  .empty-state p{font-size:14px;}
+
+  /* ALERT */
+  .alert{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;}
+  .alert.success{background:var(--green-50);border:1px solid var(--green-200);color:var(--green-800);}
+  .alert.error{background:var(--red-50);border:1px solid var(--red-200);color:#b91c1c;}
+  .alert.info{background:var(--blue-50);border:1px solid var(--blue-200);color:var(--blue-600);}
+
+  /* SPINNER */
+  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* STATUS BADGE */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600;}
+  .badge.done{background:var(--green-50);color:var(--green-700);}
+  .badge.pending{background:var(--amber-50);color:var(--amber-600);}
+
+  /* PAGE SECTIONS */
+  .page-section{display:none;}
+  .page-section.active{display:block;}
+
+  /* GRID LAYOUTS */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media(max-width:800px){
+    .sidebar{display:none;}
+    .main{margin-left:0;}
+    .two-col,.result-grid{grid-template-columns:1fr;}
+  }
+
+  /* TEMPLATE RESULT */
+  .template-result{
+    background:var(--gray-50);border:1px solid var(--gray-200);
+    border-radius:10px;padding:20px;font-size:14px;color:var(--gray-700);
+    line-height:1.8;white-space:pre-wrap;font-family:'Plus Jakarta Sans',sans-serif;
+    max-height:500px;overflow-y:auto;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 13h8v1.5H8V13zm0 3h6v1.5H8V16zm0-6h3v1.5H8V10z"/></svg>
+    </div>
+    <span class="sidebar-logo-text">CV<span>Pro</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Əsas</div>
+    <button class="nav-item active" onclick="showPage('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Ümumi baxış
+    </button>
+    <div class="nav-section-label">CV Alətləri</div>
+    <button class="nav-item" onclick="showPage('analyze')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+      CV Analizi
+    </button>
+    <button class="nav-item" onclick="showPage('jobmatch')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      İş Elanı Analizi
+    </button>
+    <button class="nav-item" onclick="showPage('template')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      CV Şablonu
+    </button>
+    <div class="nav-section-label">AI Alətlər</div>
+    <button class="nav-item" onclick="showPage('interview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Mock Müsahibə
+    </button>
+    <button class="nav-item" onclick="showPage('salary')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Maaş Analizi
+    </button>
+    <button class="nav-item" onclick="showPage('localize')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+      CV Lokalizasiya
+    </button>
+    <button class="nav-item" onclick="showPage('learning')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      İnkişaf Planı
+    </button>
+    <div class="nav-section-label">Hesab</div>
+    <button class="nav-item" onclick="showPage('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Analiz Tarixi
+    </button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="userNameSidebar">İstifadəçi</div>
+        <div class="user-email" id="userEmailSidebar">email@example.com</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Çıxış">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">Ümumi baxış</div>
+    <div class="topbar-right">
+      <span style="font-size:13px;color:var(--gray-500)">Xoş gəldiniz, <strong id="userNameTop">İstifadəçi</strong></span>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- OVERVIEW -->
+    <div class="page-section active" id="page-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Ümumi analiz</div>
+          <div class="stat-card-value green" id="statTotal">0</div>
+          <div class="stat-card-sub">Bütün vaxt ərzində</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Son ATS xalı</div>
+          <div class="stat-card-value" id="statAts">—</div>
+          <div class="stat-card-sub">Axırıncı analizdən</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Son iş uyğunluğu</div>
+          <div class="stat-card-value" id="statJob">—</div>
+          <div class="stat-card-sub">Job match xalı</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Platforma</div>
+          <div class="stat-card-value green">AI</div>
+          <div class="stat-card-sub">Süni intellekt əsaslı</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sürətli CV analizi</div>
+              <div class="card-sub">PDF faylınızı yükləyin</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p style="font-size:14px;color:var(--gray-500);margin-bottom:16px;line-height:1.6;">CV-nizi AI ilə analiz edin. Güclü tərəflər, zəif nöqtələr, ATS xalı və peşəkar tövsiyələr əldə edin.</p>
+            <button class="btn-green" onclick="showPage('analyze')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              CV Yüklə
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">CV Şablonu yarat</div>
+              <div class="card-sub">Bacarıqlarınıza görə hazır CV</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p style="font-size:14px;color:var(--gray-500);margin-bottom:16px;line-height:1.6;">Bacarıqlarınızı və təcrübənizi daxil edin, AI sizin üçün hazır CV mətni yaratsın. AZ/EN/TR dil dəstəyi.</p>
+            <button class="btn-green" onclick="showPage('template')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+              Şablon Yarat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Son analizlər</div>
+            <div class="card-sub">Ən son CV analizləriniiz</div>
+          </div>
+          <button class="btn-outline" onclick="showPage('history')" style="font-size:13px;padding:8px 16px;">Hamısına bax</button>
+        </div>
+        <div id="overviewHistory">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <p>Hələ analiz yoxdur. CV yükləyin!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CV ANALYZE -->
+    <div class="page-section" id="page-analyze">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">CV Yüklə və Analiz Et</div>
+              <div class="card-sub">PDF formatında (max. 10MB)</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="alertAnalyze"></div>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="this.classList.remove('dragover')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="upload-title">CV-nizi buraya sürükləyin</div>
+              <div class="upload-sub">və ya aşağıdakı düyməyə basın</div>
+              <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Fayl seçin
+              </button>
+              <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(event)">
+            </div>
+            <div id="fileInfo" style="display:none;margin-top:16px;padding:12px 16px;background:var(--green-50);border:1px solid var(--green-200);border-radius:10px;display:none;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg>
+                <span id="fileName" style="font-size:14px;font-weight:600;color:var(--green-700);"></span>
+              </div>
+            </div>
+            <div id="progressWrap" style="display:none;margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:13px;color:var(--gray-600);" id="progressLabel">Yüklənir...</span>
+                <span style="font-size:13px;font-weight:600;color:var(--green-600);" id="progressPct">0%</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+            </div>
+            <button class="btn-green" id="analyzeBtn" style="margin-top:20px;width:100%;justify-content:center;" onclick="uploadCV()" disabled>
+              <div class="spinner" id="analyzeSpinner"></div>
+              <svg id="analyzeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg>
+              <span id="analyzeBtnText">Analiz Et</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="resultCard" style="display:none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Analiz Nəticəsi</div>
+              <div class="card-sub" id="resultFileName"></div>
+            </div>
+            <div id="atsScoreBadge"></div>
+          </div>
+          <div class="card-body">
+            <div id="resultContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOB MATCH -->
+    <div class="page-section" id="page-jobmatch">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">İş Elanı Uyğunluğu</div>
+              <div class="card-sub">CV-nizi iş elanı ilə müqayisə edin</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="alertJobMatch"></div>
+            <div class="form-group">
+              <label class="form-label">Analiz seçin</label>
+              <select class="select-field" id="jobMatchSelect">
+                <option value="">— Analiz seçin —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">İş elanının mətni</label>
+              <textarea class="textarea-field" id="jobDescription" placeholder="İş elanının tam mətnini bura yapışdırın. Tələblər, vəzifələr, bacarıqlar..."></textarea>
+            </div>
+            <button class="btn-green" id="jobMatchBtn" onclick="analyzeJobMatch()" style="width:100%;justify-content:center;">
+              <div class="spinner" id="jobMatchSpinner"></div>
+              <svg id="jobMatchIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+              <span id="jobMatchBtnText">Uyğunluğu Yoxla</span>
+            </button>
+          </div>
+        </div>
+        <div class="card" id="jobResultCard" style="display:none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Uyğunluq Nəticəsi</div>
+            </div>
+            <div id="jobScoreBadge"></div>
+          </div>
+          <div class="card-body" id="jobResultContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATE -->
+    <div class="page-section" id="page-template">
+      <style>
+        .tpl-steps{display:flex;gap:0;margin-bottom:28px;border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;background:white;}
+        .tpl-step{flex:1;padding:14px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--gray-400);border:none;background:none;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;gap:8px;justify-content:center;border-right:1px solid var(--gray-100);}
+        .tpl-step:last-child{border-right:none;}
+        .tpl-step.active{background:var(--green-50);color:var(--green-700);}
+        .tpl-step-num{width:22px;height:22px;border-radius:50%;background:var(--gray-200);color:var(--gray-500);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .tpl-step.active .tpl-step-num{background:var(--green-600);color:white;}
+        .tpl-step.done .tpl-step-num{background:var(--green-500);color:white;}
+        .tpl-step.done{color:var(--green-600);}
+        .tpl-panel{display:none;} .tpl-panel.active{display:block;}
+        .tpl-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .tpl-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+        .exp-entry{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:10px;padding:16px;margin-bottom:12px;position:relative;}
+        .exp-entry-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+        .exp-entry-title{font-size:13px;font-weight:700;color:var(--gray-700);}
+        .remove-btn{background:none;border:none;cursor:pointer;color:var(--gray-400);padding:4px;border-radius:6px;transition:all 0.15s;font-family:inherit;}
+        .remove-btn:hover{background:var(--red-50);color:var(--red-500);}
+        .add-entry-btn{width:100%;padding:10px;border:1.5px dashed var(--gray-200);border-radius:10px;background:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--gray-500);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;}
+        .add-entry-btn:hover{border-color:var(--green-400);color:var(--green-600);background:var(--green-50);}
+        .tpl-nav-btns{display:flex;gap:12px;margin-top:24px;}
+        .skill-tag-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:36px;}
+        .skill-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-50);border:1px solid var(--green-200);color:var(--green-800);padding:4px 12px;border-radius:100px;font-size:13px;font-weight:600;}
+        .skill-tag button{background:none;border:none;cursor:pointer;color:var(--green-600);font-size:15px;line-height:1;padding:0;}
+        .skill-input-row{display:flex;gap:8px;}
+        .level-radio{display:flex;gap:8px;flex-wrap:wrap;}
+        .level-radio label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;color:var(--gray-600);padding:5px 12px;border:1.5px solid var(--gray-200);border-radius:8px;transition:all 0.15s;}
+        .level-radio input{display:none;}
+        .level-radio input:checked + span{color:var(--green-700);font-weight:700;}
+        .level-radio label:has(input:checked){border-color:var(--green-400);background:var(--green-50);}
+        /* CV Preview */
+        .cv-preview{background:white;border:1px solid var(--gray-200);border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;}
+        .cv-preview-header{background:linear-gradient(135deg,var(--green-800),var(--green-900));padding:32px 36px;color:white;}
+        .cv-preview-name{font-family:'Fraunces',serif;font-size:28px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;}
+        .cv-preview-title{font-size:15px;color:rgba(255,255,255,0.8);margin-bottom:16px;}
+        .cv-preview-contacts{display:flex;flex-wrap:wrap;gap:16px;}
+        .cv-preview-contact{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.75);}
+        .cv-preview-body{padding:28px 36px;display:grid;grid-template-columns:1fr 1.8fr;gap:28px;}
+        .cv-section-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--green-600);margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid var(--green-100);}
+        .cv-section{margin-bottom:24px;}
+        .cv-item{margin-bottom:14px;}
+        .cv-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;}
+        .cv-item-title{font-size:14px;font-weight:700;color:var(--gray-900);}
+        .cv-item-date{font-size:11px;color:var(--gray-400);white-space:nowrap;margin-left:8px;}
+        .cv-item-sub{font-size:13px;color:var(--green-700);font-weight:600;margin-bottom:4px;}
+        .cv-item-desc{font-size:12px;color:var(--gray-600);line-height:1.6;}
+        .cv-skill-list{display:flex;flex-wrap:wrap;gap:6px;}
+        .cv-skill-pill{background:var(--green-50);border:1px solid var(--green-100);color:var(--green-800);padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600;}
+        .cv-lang-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--gray-50);}
+        .cv-lang-name{font-size:13px;font-weight:600;color:var(--gray-800);}
+        .cv-lang-level{font-size:11px;color:var(--gray-500);}
+        .cv-ai-section{padding:20px 36px 28px;background:var(--gray-50);border-top:1px solid var(--gray-100);}
+        .cv-ai-text{font-size:13px;color:var(--gray-700);line-height:1.7;white-space:pre-wrap;}
+        .print-btn{display:inline-flex;align-items:center;gap:6px;background:white;border:1.5px solid var(--gray-200);color:var(--gray-700);padding:8px 18px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+        .print-btn:hover{border-color:var(--green-400);color:var(--green-700);}
+        @media print{
+  body > *:not(#cv-print-area){display:none!important;}
+  #cv-print-area{display:block!important;position:fixed;inset:0;width:100vw;min-height:100vh;z-index:99999;background:white;overflow:auto;}
+  .cv-preview{border:none!important;border-radius:0!important;box-shadow:none!important;}
+  .cv-preview-header{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+#cv-print-area{display:none;}
+      </style>
+
+      <!-- STEP TABS -->
+      <div class="tpl-steps">
+        <button class="tpl-step active" id="tstep1" onclick="tplGoStep(1)">
+          <div class="tpl-step-num">1</div> Şəxsi məlumat
+        </button>
+        <button class="tpl-step" id="tstep2" onclick="tplGoStep(2)">
+          <div class="tpl-step-num">2</div> İş Təcrübəsi
+        </button>
+        <button class="tpl-step" id="tstep3" onclick="tplGoStep(3)">
+          <div class="tpl-step-num">3</div> Təhsil
+        </button>
+        <button class="tpl-step" id="tstep4" onclick="tplGoStep(4)">
+          <div class="tpl-step-num">4</div> Bacarıqlar & Dillər
+        </button>
+        <button class="tpl-step" id="tstep5" onclick="tplGoStep(5)">
+          <div class="tpl-step-num">5</div> Nəticə
+        </button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+        <!-- LEFT: FORM -->
+        <div>
+          <!-- PANEL 1: Şəxsi -->
+          <div class="tpl-panel active card" id="tpanel1">
+            <div class="card-header"><div class="card-title">👤 Şəxsi Məlumatlar</div></div>
+            <div class="card-body">
+              <div id="alertTemplate"></div>
+              <div style="display:flex;align-items:center;gap:20px;padding:14px 16px;background:var(--gray-50);border-radius:10px;border:1px solid var(--gray-200);margin-bottom:16px;">
+                <div id="photoPreview" style="width:72px;height:72px;border-radius:50%;background:var(--green-100);border:2px solid var(--green-200);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('photoInput').click()">
+                  <svg id="photoIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <img id="photoImg" style="display:none;width:100%;height:100%;object-fit:cover;" />
+                </div>
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--gray-800);margin-bottom:4px;">Profil şəkli</div>
+                  <div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">JPG, PNG — maks. 2MB</div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-green" style="padding:7px 14px;font-size:12px;" onclick="document.getElementById('photoInput').click()">Şəkil seç</button>
+                    <button type="button" id="photoRemoveBtn" class="btn-outline" style="padding:7px 14px;font-size:12px;display:none;" onclick="removePhoto()">Sil</button>
+                  </div>
+                  <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+                </div>
+              </div>
+              <div class="tpl-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Ad *</label>
+                  <input type="text" class="input-field" id="tplFirstName" placeholder="Əli">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Soyad *</label>
+                  <input type="text" class="input-field" id="tplLastName" placeholder="Hüseynov">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Peşə/Vəzifə başlığı *</label>
+                <input type="text" class="input-field" id="tplJobTitle" placeholder="Senior Software Engineer">
+              </div>
+              <div class="tpl-grid-2">
+                <div class="form-group">
+                  <label class="form-label">E-poçt</label>
+                  <input type="email" class="input-field" id="tplEmail" placeholder="ali@example.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telefon</label>
+                  <input type="text" class="input-field" id="tplPhone" placeholder="+994 50 123 45 67">
+                </div>
+              </div>
+              <div class="tpl-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Şəhər</label>
+                  <input type="text" class="input-field" id="tplCity" placeholder="Bakı, Azərbaycan">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">LinkedIn (istəyə görə)</label>
+                  <input type="text" class="input-field" id="tplLinkedin" placeholder="linkedin.com/in/ali">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Haqqımda (qısa)</label>
+                <textarea class="textarea-field" id="tplAbout" style="min-height:80px;" placeholder="5+ il təcrübəsi olan proqramçı..."></textarea>
+              </div>
+              <div class="tpl-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Dil</label>
+                  <select class="select-field" id="tplLanguage" onchange="updateLivePreview()">
+                    <option value="AZ">Azərbaycan dili</option>
+                    <option value="EN">English</option>
+                    <option value="TR">Türkçe</option>
+                    <option value="RU">Русский</option>
+                  </select>
+                </div>
+              </div>
+              <div class="tpl-nav-btns" style="justify-content:flex-end;">
+                <button class="btn-green" onclick="tplGoStep(2)">
+                  Növbəti
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 2: İş Təcrübəsi -->
+          <div class="tpl-panel card" id="tpanel2">
+            <div class="card-header"><div class="card-title">💼 İş Təcrübəsi</div></div>
+            <div class="card-body">
+              <div id="expEntries"></div>
+              <button class="add-entry-btn" onclick="addExpEntry()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                İş təcrübəsi əlavə et
+              </button>
+              <div class="tpl-nav-btns">
+                <button class="btn-outline" onclick="tplGoStep(1)">Geri</button>
+                <button class="btn-green" onclick="tplGoStep(3)" style="margin-left:auto;">Növbəti <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 3: Təhsil -->
+          <div class="tpl-panel card" id="tpanel3">
+            <div class="card-header"><div class="card-title">🎓 Təhsil</div></div>
+            <div class="card-body">
+              <div id="eduEntries"></div>
+              <button class="add-entry-btn" onclick="addEduEntry()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Təhsil əlavə et
+              </button>
+              <div class="form-group" style="margin-top:16px;">
+                <label class="form-label">Sertifikatlar (hər biri yeni sətirdə)</label>
+                <textarea class="textarea-field" id="tplCerts" style="min-height:80px;" placeholder="AWS Certified Developer&#10;Google Cloud Professional&#10;PMP Sertifikatı"></textarea>
+              </div>
+              <div class="tpl-nav-btns">
+                <button class="btn-outline" onclick="tplGoStep(2)">Geri</button>
+                <button class="btn-green" onclick="tplGoStep(4)" style="margin-left:auto;">Növbəti <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 4: Bacarıqlar -->
+          <div class="tpl-panel card" id="tpanel4">
+            <div class="card-header"><div class="card-title">🛠 Bacarıqlar & Dil Bilikləri</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Texniki Bacarıqlar</label>
+                <div class="skill-input-row">
+                  <input type="text" class="input-field" id="skillInput" placeholder="React, Python..." onkeydown="if(event.key==='Enter'){addSkill();event.preventDefault();}">
+                  <button class="btn-green" onclick="addSkill()" style="white-space:nowrap;padding:10px 16px;">Əlavə et</button>
+                </div>
+                <div class="skill-tag-wrap" id="skillTags"></div>
+              </div>
+              <div class="form-group" style="margin-top:4px;">
+                <label class="form-label">Yumşaq Bacarıqlar (Soft Skills)</label>
+                <div class="skill-input-row">
+                  <input type="text" class="input-field" id="softSkillInput" placeholder="Liderlik, Ünsiyyət..." onkeydown="if(event.key==='Enter'){addSoftSkill();event.preventDefault();}">
+                  <button class="btn-green" onclick="addSoftSkill()" style="white-space:nowrap;padding:10px 16px;">Əlavə et</button>
+                </div>
+                <div class="skill-tag-wrap" id="softSkillTags"></div>
+              </div>
+              <div class="form-group" style="margin-top:8px;">
+                <label class="form-label">Dil Bilikləri</label>
+                <div id="langEntries"></div>
+                <button class="add-entry-btn" onclick="addLangEntry()" style="margin-top:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Dil əlavə et
+                </button>
+              </div>
+              <div class="tpl-nav-btns">
+                <button class="btn-outline" onclick="tplGoStep(3)">Geri</button>
+                <button class="btn-green" id="tplBtn" onclick="generateTemplate()" style="margin-left:auto;">
+                  <div class="spinner" id="tplSpinner"></div>
+                  <svg id="tplIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  <span id="tplBtnText">CV Yarat</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 5: Nəticə info -->
+          <div class="tpl-panel card" id="tpanel5">
+            <div class="card-header"><div class="card-title">✅ CV Hazırdır</div></div>
+            <div class="card-body">
+              <p style="font-size:14px;color:var(--gray-600);line-height:1.7;margin-bottom:16px;">CV-niz uğurla yaradıldı. Sağ tərəfdə tam görünüşü tapa bilərsiniz.</p>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn-green" onclick="downloadCVasPDF()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  PDF Yüklə
+                </button>
+                <button class="btn-outline" onclick="saveCVToStorage()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Bazaya Saxla
+                </button>
+                <button class="btn-outline" onclick="copyTemplate()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                  Mətn kimi kopyala
+                </button>
+                <button class="btn-outline" onclick="tplGoStep(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+                  Yenidən düzənlə
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: PREVIEW -->
+        <div id="tplPreviewWrap">
+          <div style="background:white;border:1px solid var(--gray-100);border-radius:14px;overflow:hidden;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-size:14px;font-weight:700;color:var(--gray-700);">CV Önizləmə</div>
+              <button class="print-btn" onclick="downloadCVasPDF()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                PDF Yüklə
+              </button>
+            </div>
+            <div id="tplPreviewEmpty" style="padding:48px 24px;text-align:center;color:var(--gray-400);">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4;"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <p style="font-size:13px;">Məlumatları doldurun,<br>CV burada görünəcək</p>
+            </div>
+            <div id="tplLivePreview" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========== MOCK INTERVIEW ========== -->
+    <div class="page-section" id="page-interview">
+      <style>
+        .interview-bubble{padding:14px 18px;border-radius:12px;font-size:14px;line-height:1.7;margin-bottom:12px;}
+        .interview-bubble.ai{background:var(--green-50);border:1px solid var(--green-100);color:var(--gray-800);border-radius:12px 12px 12px 0;}
+        .interview-bubble.user{background:var(--gray-800);color:white;border-radius:12px 12px 0 12px;margin-left:40px;}
+        .interview-bubble.feedback{background:var(--blue-50);border:1px solid var(--blue-200);color:var(--gray-800);}
+        .q-card{background:white;border:1px solid var(--gray-200);border-radius:12px;padding:20px;margin-bottom:12px;}
+        .q-card-num{font-size:11px;font-weight:700;color:var(--green-600);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+        .q-card-text{font-size:15px;font-weight:600;color:var(--gray-900);margin-bottom:12px;line-height:1.5;}
+        .q-card-answer{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:14px;color:var(--gray-900);resize:vertical;min-height:90px;outline:none;transition:border 0.2s;}
+        .q-card-answer:focus{border-color:var(--green-500);}
+        .score-circle{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;font-size:16px;font-weight:800;border:3px solid;}
+        .score-high{border-color:var(--green-500);color:var(--green-600);background:var(--green-50);}
+        .score-mid{border-color:#f59e0b;color:#d97706;background:#fffbeb;}
+        .score-low{border-color:var(--red-500);color:var(--red-500);background:var(--red-50);}
+      </style>
+      <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎯 Müsahibə Hazırlığı</div></div>
+          <div class="card-body">
+            <div id="alertInterview"></div>
+            <div class="form-group">
+              <label class="form-label">CV analizi seçin</label>
+              <select class="select-field" id="interviewSelect"><option value="">— Seçin —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hədəf şirkət (istəyə görə)</label>
+              <input type="text" class="input-field" id="interviewCompany" placeholder="Google, PASHA Bank...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Müsahibə növü</label>
+              <select class="select-field" id="interviewType">
+                <option value="technical">Texniki</option>
+                <option value="behavioral">Behavioral (HR)</option>
+                <option value="mixed">Qarışıq</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sual sayı</label>
+              <select class="select-field" id="interviewCount">
+                <option value="3">3 sual</option>
+                <option value="5" selected>5 sual</option>
+                <option value="7">7 sual</option>
+              </select>
+            </div>
+            <button class="btn-green" id="interviewGenBtn" onclick="generateInterview()" style="width:100%;justify-content:center;">
+              <div class="spinner" id="interviewSpinner"></div>
+              <svg id="interviewIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              <span id="interviewGenBtnText">Sualları Yarat</span>
+            </button>
+          </div>
+        </div>
+        <div id="interviewMain">
+          <div style="padding:64px 24px;text-align:center;color:var(--gray-400);">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4;"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <p style="font-size:14px;">CV seçib "Sualları Yarat" düyməsinə basın</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SALARY ========== -->
+    <div class="page-section" id="page-salary">
+      <style>
+        .salary-bar-wrap{background:var(--gray-100);border-radius:100px;height:12px;overflow:hidden;margin:8px 0 4px;}
+        .salary-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green-400),var(--green-600));transition:width 1s ease;}
+        .market-card{background:white;border:1px solid var(--gray-100);border-radius:12px;padding:20px 24px;}
+        .market-range{display:flex;justify-content:space-between;font-size:12px;color:var(--gray-400);margin-top:2px;}
+      </style>
+      <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Maaş Analizi</div></div>
+          <div class="card-body">
+            <div id="alertSalary"></div>
+            <div class="form-group">
+              <label class="form-label">CV analizi seçin</label>
+              <select class="select-field" id="salarySelect"><option value="">— Seçin —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bazar</label>
+              <select class="select-field" id="salaryMarket">
+                <option value="AZ">🇦🇿 Azərbaycan bazarı</option>
+                <option value="EU">🇪🇺 Avropa bazarı</option>
+                <option value="US">🇺🇸 ABŞ bazarı</option>
+                <option value="REMOTE">🌍 Remote / Beynəlxalq</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valyuta</label>
+              <select class="select-field" id="salaryCurrency">
+                <option value="AZN">AZN — Azərbaycan Manatı</option>
+                <option value="USD">USD — Dollar</option>
+                <option value="EUR">EUR — Avro</option>
+              </select>
+            </div>
+            <button class="btn-green" id="salaryBtn" onclick="analyzeSalary()" style="width:100%;justify-content:center;">
+              <div class="spinner" id="salarySpinner"></div>
+              <svg id="salaryIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              <span id="salaryBtnText">Maaşı Hesabla</span>
+            </button>
+          </div>
+        </div>
+        <div id="salaryResult" style="display:none;">
+          <div class="market-card" style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);margin-bottom:8px;">Təxmini Maaş Aralığı</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px;">
+              <span id="salaryMin" style="font-size:22px;font-weight:800;color:var(--gray-700);">—</span>
+              <span style="color:var(--gray-400);font-size:14px;">—</span>
+              <span id="salaryMax" style="font-size:22px;font-weight:800;color:var(--green-600);">—</span>
+              <span id="salaryCurrencyLabel" style="font-size:14px;color:var(--gray-500);">AZN/ay</span>
+            </div>
+            <div class="salary-bar-wrap"><div class="salary-bar-fill" id="salaryBarFill" style="width:0%"></div></div>
+            <div class="market-range"><span id="salaryMarketMin">—</span><span id="salaryMarketMid">Orta: —</span><span id="salaryMarketMax">—</span></div>
+          </div>
+          <div class="market-card" style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);margin-bottom:10px;">Bacarıqlara görə Maaş Faktorları</div>
+            <div id="salaryFactors"></div>
+          </div>
+          <div class="market-card">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);margin-bottom:10px;">💬 Müsahibədə Maaş Danışığı — AI Məsləhəti</div>
+            <div id="salaryNegotiation" style="font-size:14px;color:var(--gray-700);line-height:1.7;"></div>
+          </div>
+        </div>
+        <div id="salaryEmpty" style="padding:64px 24px;text-align:center;color:var(--gray-400);">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          <p style="font-size:14px;">CV seçib "Maaşı Hesabla" düyməsinə basın</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== LOCALIZE ========== -->
+    <div class="page-section" id="page-localize">
+      <style>
+        .format-card{border:2px solid var(--gray-200);border-radius:12px;padding:16px 20px;cursor:pointer;transition:all 0.2s;background:white;}
+        .format-card.selected{border-color:var(--green-500);background:var(--green-50);}
+        .format-card-title{font-size:14px;font-weight:700;color:var(--gray-800);margin-bottom:4px;}
+        .format-card-sub{font-size:12px;color:var(--gray-500);}
+        .localize-result{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:10px;padding:20px;font-size:14px;color:var(--gray-700);line-height:1.8;white-space:pre-wrap;max-height:600px;overflow-y:auto;}
+      </style>
+      <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🌍 CV Lokalizasiya</div></div>
+          <div class="card-body">
+            <div id="alertLocalize"></div>
+            <div class="form-group">
+              <label class="form-label">CV analizi seçin</label>
+              <select class="select-field" id="localizeSelect"><option value="">— Seçin —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hədəf Format</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+                <div class="format-card selected" id="fmt-us" onclick="selectFormat('US')">
+                  <div class="format-card-title">🇺🇸 ABŞ Formatı</div>
+                  <div class="format-card-sub">Tech English, ATS-optimized</div>
+                </div>
+                <div class="format-card" id="fmt-eu" onclick="selectFormat('EU')">
+                  <div class="format-card-title">🇪🇺 Avropa (Europass)</div>
+                  <div class="format-card-sub">Formal, strukturlu</div>
+                </div>
+                <div class="format-card" id="fmt-uk" onclick="selectFormat('UK')">
+                  <div class="format-card-title">🇬🇧 Britaniya</div>
+                  <div class="format-card-sub">2 səhifə, ətraflı</div>
+                </div>
+                <div class="format-card" id="fmt-startup" onclick="selectFormat('STARTUP')">
+                  <div class="format-card-title">🚀 Startup / Tech</div>
+                  <div class="format-card-sub">Qısa, impact-focused</div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Çıxış dili</label>
+              <select class="select-field" id="localizeOutputLang">
+                <option value="EN">English (Tech)</option>
+                <option value="DE">Deutsch</option>
+                <option value="FR">Français</option>
+                <option value="AZ">Azərbaycan dili</option>
+              </select>
+            </div>
+            <button class="btn-green" id="localizeBtn" onclick="localizeCV()" style="width:100%;justify-content:center;">
+              <div class="spinner" id="localizeSpinner"></div>
+              <svg id="localizeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+              <span id="localizeBtnText">CV-ni Uyğunlaşdır</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <div id="localizeEmpty" style="padding:64px 24px;text-align:center;color:var(--gray-400);">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            <p style="font-size:14px;">Format seçib "CV-ni Uyğunlaşdır" düyməsinə basın</p>
+          </div>
+          <div class="card" id="localizeResultCard" style="display:none;">
+            <div class="card-header">
+              <div><div class="card-title" id="localizeResultTitle">Uyğunlaşdırılmış CV</div><div class="card-sub" id="localizeResultSub"></div></div>
+              <button class="btn-outline" style="font-size:12px;padding:7px 14px;" onclick="copyLocalizeResult()">Kopyala</button>
+            </div>
+            <div class="card-body">
+              <div id="localizeResultContent" class="localize-result"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- LEARNING PLAN -->
+    <div class="page-section" id="page-learning">
+      <style>
+        /* ── HERO ── */
+        .learn-hero{background:linear-gradient(135deg,#0f4c2a 0%,#166534 60%,#14532d 100%);border-radius:20px;padding:36px 40px;color:white;margin-bottom:24px;position:relative;overflow:hidden;}
+        .learn-hero::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,0.03);right:-80px;top:-120px;pointer-events:none;}
+        .learn-hero::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.04);left:-40px;bottom:-60px;pointer-events:none;}
+        .learn-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+        .learn-hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);border-radius:100px;padding:4px 12px;font-size:11px;font-weight:700;color:#4ade80;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px;}
+        .learn-hero h2{font-family:'Fraunces',serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px;line-height:1.2;}
+        .learn-hero p{font-size:13px;color:rgba(255,255,255,0.65);max-width:480px;line-height:1.7;}
+        .learn-controls{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:20px;margin-top:24px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+        .learn-control-group{flex:1;min-width:180px;}
+        .learn-control-group label{display:block;font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:7px;}
+        .learn-select{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:white;font-family:inherit;font-size:13px;font-weight:500;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+        .learn-select:focus{border-color:rgba(74,222,128,0.5);}
+        .learn-select option{background:#1f2937;color:white;}
+        .btn-learn{background:white;color:var(--green-800);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;padding:11px 26px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;transition:all 0.2s;white-space:nowrap;flex-shrink:0;}
+        .btn-learn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,0.25);}
+        .btn-learn:disabled{opacity:0.55;cursor:not-allowed;transform:none;box-shadow:none;}
+
+        /* ── STATS ROW ── */
+        .learn-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+        .learn-stat-card{background:white;border:1px solid var(--gray-100);border-radius:14px;padding:20px 22px;}
+        .learn-stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-400);margin-bottom:8px;}
+        .learn-stat-value{font-size:26px;font-weight:800;color:var(--gray-900);font-family:'Fraunces',serif;letter-spacing:-0.5px;}
+        .learn-stat-sub{font-size:12px;color:var(--gray-500);margin-top:3px;}
+        .learn-stat-card.green .learn-stat-value{color:var(--green-600);}
+
+        /* ── LAYOUT ── */
+        .learn-layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;}
+
+        /* ── BENCHMARK ── */
+        .bench-card{background:linear-gradient(135deg,#0f2d1f,#1a4731);border-radius:16px;padding:24px;color:white;margin-bottom:16px;border:1px solid rgba(74,222,128,0.1);}
+        .bench-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+        .bench-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.45);}
+        .bench-body{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+        .bench-score{font-size:44px;font-weight:800;font-family:'Fraunces',serif;letter-spacing:-2px;color:#4ade80;line-height:1;}
+        .bench-score-label{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.4;}
+        .bench-score-label strong{color:rgba(255,255,255,0.9);display:block;font-size:15px;}
+        .bench-bar-wrap{margin-bottom:12px;}
+        .bench-bar-track{height:8px;background:rgba(255,255,255,0.1);border-radius:100px;overflow:hidden;}
+        .bench-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width 1.4s cubic-bezier(.4,0,.2,1);}
+        .bench-meta{display:flex;justify-content:space-between;margin-top:6px;}
+        .bench-meta span{font-size:11px;color:rgba(255,255,255,0.4);}
+        .bench-rank-pill{background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.25);border-radius:100px;padding:2px 10px;font-size:12px;font-weight:700;color:#4ade80;}
+        .bench-desc{font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6;border-top:1px solid rgba(255,255,255,0.07);padding-top:12px;margin-top:4px;}
+
+        /* ── PROGRESS CARD ── */
+        .progress-card{background:white;border:1px solid var(--gray-100);border-radius:16px;overflow:hidden;margin-bottom:16px;}
+        .progress-card-header{padding:18px 22px 0;display:flex;align-items:center;justify-content:space-between;}
+        .progress-card-title{font-size:15px;font-weight:800;color:var(--gray-900);font-family:'Fraunces',serif;}
+        .progress-pill{background:var(--green-50);border:1px solid var(--green-200);color:var(--green-700);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;}
+        .progress-bar-section{padding:14px 22px 18px;}
+        .progress-bar-outer{height:8px;background:var(--gray-100);border-radius:100px;overflow:hidden;margin-bottom:8px;}
+        .learn-progress-fill{height:100%;background:linear-gradient(90deg,var(--green-400),var(--green-600));border-radius:100px;transition:width 0.6s ease;}
+        .progress-labels{display:flex;justify-content:space-between;}
+        .progress-labels span{font-size:11px;color:var(--gray-400);font-weight:500;}
+        .progress-labels strong{font-size:11px;font-weight:700;color:var(--green-700);}
+
+        /* ── CALENDAR ── */
+        .calendar-section{padding:0 22px 20px;}
+        .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;}
+        .cal-weekday{text-align:center;font-size:9px;font-weight:800;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px;padding:4px 0;}
+        .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+        .cal-day{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--gray-100);background:var(--gray-50);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;position:relative;min-height:32px;}
+        .cal-day:hover{border-color:var(--green-400);background:var(--green-50);transform:scale(1.05);}
+        .cal-day.done{background:var(--green-50);border-color:var(--green-300);}
+        .cal-day.active-day{border-color:var(--green-500);background:white;box-shadow:0 0 0 3px rgba(34,197,94,0.15);}
+        .cal-day-num{font-size:10px;font-weight:700;color:var(--gray-500);line-height:1;}
+        .cal-day.done .cal-day-num{color:var(--green-600);}
+        .cal-day-dot{width:4px;height:4px;border-radius:50%;background:var(--green-500);margin-top:3px;}
+
+        /* ── SKILLS CARD ── */
+        .skills-add-card{background:white;border:1px solid var(--gray-100);border-radius:16px;padding:20px 22px;text-align:center;}
+        .skills-add-icon{width:44px;height:44px;border-radius:12px;background:var(--green-50);border:1px solid var(--green-100);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+        .skills-add-title{font-size:14px;font-weight:700;color:var(--gray-800);margin-bottom:5px;}
+        .skills-add-sub{font-size:12px;color:var(--gray-500);line-height:1.5;margin-bottom:14px;}
+
+        /* ── DAY DETAIL ── */
+        .day-detail-card{background:white;border:1px solid var(--gray-100);border-radius:16px;overflow:hidden;position:sticky;top:80px;}
+        .day-detail-empty{padding:80px 40px;text-align:center;color:var(--gray-400);}
+        .day-detail-empty svg{width:48px;height:48px;margin-bottom:16px;opacity:0.3;}
+        .day-detail-empty p{font-size:13px;line-height:1.6;}
+        .day-detail-header{background:linear-gradient(135deg,var(--green-50),#f0fdf4);padding:24px 28px;border-bottom:1px solid var(--green-100);}
+        .day-detail-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-100);color:var(--green-700);border-radius:100px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;}
+        .day-detail-title{font-size:20px;font-weight:800;color:var(--gray-900);font-family:'Fraunces',serif;letter-spacing:-0.3px;line-height:1.3;}
+        .day-detail-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;}
+        .day-meta-chip{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray-500);background:white;border:1px solid var(--gray-100);border-radius:100px;padding:4px 10px;}
+        .day-detail-body{padding:24px 28px;}
+        .day-section-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray-400);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+        .day-section-label::after{content:'';flex:1;height:1px;background:var(--gray-100);}
+        .resource-link{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--gray-50);border:1.5px solid var(--gray-100);border-radius:12px;margin-bottom:8px;text-decoration:none;color:inherit;transition:all 0.2s;}
+        .resource-link:hover{border-color:var(--green-300);background:var(--green-50);transform:translateX(2px);}
+        .resource-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .resource-icon.video{background:#fef2f2;border:1px solid #fecaca;}
+        .resource-icon.article{background:#eff6ff;border:1px solid #bfdbfe;}
+        .resource-icon.task{background:var(--green-50);border:1px solid var(--green-200);}
+        .resource-content{flex:1;min-width:0;}
+        .resource-title{font-size:13px;font-weight:600;color:var(--gray-800);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .resource-sub{font-size:11px;color:var(--gray-400);}
+        .task-box{background:var(--green-50);border:1.5px solid var(--green-100);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+        .task-box-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--green-700);margin-bottom:6px;}
+        .task-box-text{font-size:13px;color:var(--gray-700);line-height:1.6;}
+        .quiz-item{background:var(--gray-50);border:1.5px solid var(--gray-100);border-radius:12px;padding:16px;margin-bottom:10px;}
+        .quiz-q{font-size:13px;font-weight:700;color:var(--gray-800);margin-bottom:10px;line-height:1.5;}
+        .quiz-options{display:flex;flex-direction:column;gap:7px;}
+        .learn-quiz-btn{width:100%;padding:9px 14px;border:1.5px solid var(--gray-200);border-radius:9px;background:white;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;color:var(--gray-600);transition:all 0.18s;text-align:left;}
+        .learn-quiz-btn:hover:not(:disabled){border-color:var(--green-400);color:var(--green-700);background:var(--green-50);}
+        .learn-quiz-btn.correct{background:var(--green-50);border-color:var(--green-500);color:var(--green-700);}
+        .learn-quiz-btn.wrong{background:#fef2f2;border-color:#fca5a5;color:#dc2626;}
+        .day-detail-footer{padding:16px 28px;background:var(--gray-50);border-top:1px solid var(--gray-100);}
+        .btn-complete{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green-600);color:white;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;padding:13px 24px;border-radius:10px;transition:all 0.2s;}
+        .btn-complete:hover{background:var(--green-700);}
+        .btn-complete:disabled{background:var(--green-100);color:var(--green-600);cursor:not-allowed;}
+        @media(max-width:900px){.learn-layout{grid-template-columns:1fr;}.learn-stats-row{grid-template-columns:1fr 1fr;}}
+      </style>
+
+      <!-- HERO -->
+      <div class="learn-hero">
+        <div class="learn-hero-top">
+          <div>
+            <div class="learn-hero-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              AI İnkişaf Planı
+            </div>
+            <h2>30 Günlük Karyera Proqramı</h2>
+            <p>CV-nizdəki sahə əsasında fərdi öyrənmə planı yaradın. Hər gün 1 saat: video dərs, məqalə, praktiki tapşırıq və mini test.</p>
+          </div>
+        </div>
+        <div class="learn-controls">
+          <div class="learn-control-group">
+            <label>CV / Analiz seçin</label>
+            <select class="learn-select" id="learnCvSelect">
+              <option value="">— CV seçin —</option>
+            </select>
+          </div>
+          <div class="learn-control-group">
+            <label>Fokus sahə</label>
+            <select class="learn-select" id="learnFocusArea">
+              <option value="auto">Avtomatik (CV-dən)</option>
+              <option value="backend">Backend Development</option>
+              <option value="frontend">Frontend Development</option>
+              <option value="data">Data Science / AI</option>
+              <option value="devops">DevOps / Cloud</option>
+              <option value="management">Project Management</option>
+              <option value="design">UI/UX Design</option>
+              <option value="marketing">Digital Marketing</option>
+            </select>
+          </div>
+          <button class="btn-learn" id="learnGenBtn" onclick="generateLearningPlan()">
+            <div class="spinner" id="learnSpinner" style="display:none;width:14px;height:14px;border:2px solid rgba(22,101,52,0.2);border-top-color:var(--green-700);border-radius:50%;animation:spin 0.7s linear infinite;"></div>
+            <svg id="learnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+            Plan Yarat
+          </button>
+        </div>
+      </div>
+
+      <div id="learnAlert"></div>
+
+      <!-- PLAN WRAP -->
+      <div id="learnPlanWrap" style="display:none;">
+
+        <!-- STATS ROW -->
+        <div class="learn-stats-row">
+          <div class="learn-stat-card green">
+            <div class="learn-stat-label">Tamamlanan</div>
+            <div class="learn-stat-value" id="statDone">0</div>
+            <div class="learn-stat-sub">gün tamamlandı</div>
+          </div>
+          <div class="learn-stat-card">
+            <div class="learn-stat-label">Qalan</div>
+            <div class="learn-stat-value" id="statLeft">28</div>
+            <div class="learn-stat-sub">gün qalıb</div>
+          </div>
+          <div class="learn-stat-card">
+            <div class="learn-stat-label">İrəliləyiş</div>
+            <div class="learn-stat-value" id="statPct">0%</div>
+            <div class="learn-stat-sub">tamamlanma</div>
+          </div>
+        </div>
+
+        <div class="learn-layout">
+          <!-- LEFT COLUMN -->
+          <div>
+            <!-- Benchmark -->
+            <div class="bench-card" id="learnBenchWrap" style="display:none;">
+              <div class="bench-header">
+                <span class="bench-label">Azərbaycan üzrə Benchmark</span>
+                <span class="bench-rank-pill" id="benchRank">#—</span>
+              </div>
+              <div class="bench-body">
+                <div class="bench-score" id="benchPercent">—</div>
+                <div class="bench-score-label">
+                  <strong>İstifadəçilərin önündəsiniz</strong>
+                  ölkə üzrə reytinq
+                </div>
+              </div>
+              <div class="bench-bar-wrap">
+                <div class="bench-bar-track"><div class="bench-bar-fill" id="benchBarFill" style="width:0%"></div></div>
+                <div class="bench-meta"><span>0%</span><span>100%</span></div>
+              </div>
+              <div class="bench-desc" id="benchDesc"></div>
+            </div>
+
+            <!-- Progress + Calendar -->
+            <div class="progress-card">
+              <div class="progress-card-header">
+                <div class="progress-card-title" id="learnMonthTitle">Aylıq Plan</div>
+                <div class="progress-pill" id="learnMonthBadge">0/28 gün</div>
+              </div>
+              <div class="progress-bar-section">
+                <div class="progress-bar-outer">
+                  <div class="learn-progress-fill" id="learnProgressFill" style="width:0%"></div>
+                </div>
+                <div class="progress-labels">
+                  <span>Tamamlanan günlər</span>
+                  <strong id="learnProgressText">0%</strong>
+                </div>
+              </div>
+              <div class="calendar-section">
+                <div class="cal-weekdays">
+                  <div class="cal-weekday">B</div>
+                  <div class="cal-weekday">Ç.a</div>
+                  <div class="cal-weekday">Ç</div>
+                  <div class="cal-weekday">C.a</div>
+                  <div class="cal-weekday">C</div>
+                  <div class="cal-weekday">Ş</div>
+                  <div class="cal-weekday">B.e</div>
+                </div>
+                <div id="learnCalendar" class="cal-grid"></div>
+              </div>
+            </div>
+
+            <!-- Add Skills -->
+            <div class="skills-add-card">
+              <div class="skills-add-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green-600)" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+              </div>
+              <div class="skills-add-title">Öyrəndiklərini CV-yə əlavə et</div>
+              <div class="skills-add-sub">Tamamladığın bacarıqları CV şablonuna avtomatik köçür</div>
+              <button class="btn-green" style="width:100%;" onclick="addLearnedSkillsToCV()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                CV-yə Əlavə Et
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT: Day Detail -->
+          <div>
+            <div class="day-detail-card" id="learnDayDetail">
+              <div class="day-detail-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <p><strong style="color:var(--gray-600);display:block;font-size:15px;margin-bottom:6px;">Gün seçin</strong>Soldan bir gün seçərək dərs materiallarını, tapşırıqları və mini testi görün.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page-section" id="page-history">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Analiz Tarixi</div>
+            <div class="card-sub">Bütün CV analizləriniz</div>
+          </div>
+          <button class="btn-green" onclick="showPage('analyze')" style="font-size:13px;padding:8px 18px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Yeni Analiz
+          </button>
+        </div>
+        <div id="historyContent">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p>Hələ analiz yoxdur</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const API_BASE = 'http://localhost:8080';
+let token = localStorage.getItem('cvpro_token');
+let userInfo = JSON.parse(localStorage.getItem('cvpro_user') || '{}');
+let selectedFile = null;
+let analyses = [];
+
+// AUTH GUARD
+if (!token) window.location.href = 'login.html';
+
+// INIT
+function init() {
+  if (userInfo.fullName) {
+    document.getElementById('userNameSidebar').textContent = userInfo.fullName;
+    document.getElementById('userEmailSidebar').textContent = userInfo.email || '';
+    document.getElementById('userNameTop').textContent = userInfo.fullName.split(' ')[0];
+    document.getElementById('userAvatar').textContent = userInfo.fullName.charAt(0).toUpperCase();
+  }
+  loadHistory();
+}
+
+function logout() {
+  localStorage.removeItem('cvpro_token');
+  localStorage.removeItem('cvpro_user');
+  window.location.href = 'login.html';
+}
+
+function authHeaders() {
+  return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+}
+
+// Global API wrapper — token expire olduqda avtomatik login-ə yönləndirir
+async function apiFetch(url, options = {}) {
+  const headers = { 'Authorization': `Bearer ${token}`, ...(options.headers || {}) };
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    let msg = 'Sessiyanızın müddəti bitib. Yenidən daxil olun.';
+    try {
+      const data = await res.clone().json();
+      if (data.error === 'TOKEN_EXPIRED') msg = 'Sessiyanızın müddəti bitib. Yenidən daxil olun.';
+    } catch(e) {}
+    localStorage.removeItem('cvpro_token');
+    localStorage.removeItem('cvpro_user');
+    sessionStorage.setItem('cvpro_expired_msg', msg);
+    window.location.href = 'login.html';
+    throw new Error(msg);
+  }
+  return res;
+}
+
+// PAGE NAVIGATION
+const pageTitles = {
+  overview: 'Ümumi baxış', analyze: 'CV Analizi',
+  jobmatch: 'İş Elanı Analizi', template: 'CV Şablonu', history: 'Analiz Tarixi',
+  interview: 'AI Mock Müsahibə', salary: 'Maaş Analizi', localize: 'CV Lokalizasiya',
+  learning: 'AI İnkişaf Planı'
+};
+function showPage(name) {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[name];
+  event?.currentTarget?.classList.add('active');
+  if (name === 'jobmatch') loadJobMatchSelect();
+  if (name === 'history') renderHistory();
+  if (name === 'overview') renderOverview();
+  if (name === 'interview') loadInterviewSelect();
+  if (name === 'salary') loadSalarySelect();
+  if (name === 'localize') loadLocalizeSelect();
+  if (name === 'learning') loadLearningSelect();
+}
+
+// LOAD HISTORY
+async function loadHistory() {
+  try {
+    const res = await apiFetch(`${API_BASE}/api/cv/my`);
+    if (res.status === 401) { logout(); return; }
+    if (res.ok) {
+      analyses = await res.json();
+      renderOverview();
+      renderHistory();
+    }
+  } catch(e) { console.error(e); }
+}
+
+function renderOverview() {
+  document.getElementById('statTotal').textContent = analyses.length;
+  if (analyses.length > 0) {
+    const last = analyses[analyses.length - 1];
+    document.getElementById('statAts').textContent = last.atsScore || '—';
+    document.getElementById('statJob').textContent = last.jobMatchScore || '—';
+  }
+  const container = document.getElementById('overviewHistory');
+  if (analyses.length === 0) {
+    container.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><p>Hələ analiz yoxdur. CV yükləyin!</p></div>`;
+    return;
+  }
+  const recent = [...analyses].reverse().slice(0, 4);
+  container.innerHTML = `<table class="history-table">
+    <thead><tr><th>Fayl adı</th><th>Tarix</th><th>ATS Xalı</th><th>Status</th><th></th></tr></thead>
+    <tbody>${recent.map(a => `
+      <tr>
+        <td style="font-weight:600;">${a.originalFileName || 'CV'}</td>
+        <td>${a.createdAt ? new Date(a.createdAt).toLocaleDateString('az-AZ') : '—'}</td>
+        <td>${a.atsScore ? `<span class="score-badge high">${a.atsScore}</span>` : '—'}</td>
+        <td><span class="badge ${a.status === 'COMPLETED' ? 'done' : 'pending'}">${a.status === 'COMPLETED' ? 'Tamamlandı' : 'Gözləyir'}</span></td>
+        <td><button onclick="viewAnalysis('${a.id}')">Bax</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+  if (analyses.length === 0) {
+    container.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg><p>Hələ analiz yoxdur</p></div>`;
+    return;
+  }
+  container.innerHTML = `<table class="history-table">
+    <thead><tr><th>Fayl adı</th><th>Tarix</th><th>ATS Xalı</th><th>Job Match</th><th>Status</th><th></th></tr></thead>
+    <tbody>${[...analyses].reverse().map(a => `
+      <tr>
+        <td style="font-weight:600;">${a.originalFileName || 'CV'}</td>
+        <td>${a.createdAt ? new Date(a.createdAt).toLocaleDateString('az-AZ') : '—'}</td>
+        <td>${a.atsScore ? `<span class="score-badge high">${a.atsScore}</span>` : '—'}</td>
+        <td>${a.jobMatchScore ? `<span class="score-badge mid">${a.jobMatchScore}</span>` : '—'}</td>
+        <td><span class="badge ${a.status === 'COMPLETED' ? 'done' : 'pending'}">${a.status === 'COMPLETED' ? 'Tamamlandı' : 'Gözləyir'}</span></td>
+        <td><button onclick="viewAnalysis('${a.id}')">Ətraflı</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+// FILE UPLOAD
+function handleDragOver(e) {
+  e.preventDefault(); e.currentTarget.classList.add('dragover');
+}
+function handleDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) setFile(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) setFile(file);
+}
+function setFile(file) {
+  if (!file.name.endsWith('.pdf')) {
+    showPageAlert('alertAnalyze', 'error', 'Yalnız PDF fayllar qəbul edilir');
+    return;
+  }
+  selectedFile = file;
+  document.getElementById('fileInfo').style.display = 'flex';
+  document.getElementById('fileName').textContent = file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
+  document.getElementById('analyzeBtn').disabled = false;
+  clearPageAlert('alertAnalyze');
+}
+
+async function uploadCV() {
+  if (!selectedFile) return;
+  setPageLoading('analyze', true);
+  showProgressBar();
+  try {
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    const res = await fetch(`${API_BASE}/api/cv/upload`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+      body: formData
+    });
+    if (res.status === 401) { logout(); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Yükləmə zamanı xəta');
+    // Backend async işləyir — AI bitənə qədər polling et
+    await pollUntilDone(data.id);
+  } catch(e) {
+    hideProgressBar();
+    showPageAlert('alertAnalyze', 'error', e.message);
+    setPageLoading('analyze', false);
+  }
+}
+
+async function pollUntilDone(analysisId, attempt = 0) {
+  const MAX_ATTEMPTS = 30; // max 60 saniyə
+  if (attempt >= MAX_ATTEMPTS) {
+    hideProgressBar();
+    showPageAlert('alertAnalyze', 'error', 'Analiz çox uzun sürdü. Yenidən cəhd edin.');
+    setPageLoading('analyze', false);
+    return;
+  }
+  const labels = ['AI CV-ni oxuyur...', 'Güclü tərəflər axtarılır...', 'ATS xalı hesablanır...', 'Tövsiyələr hazırlanır...', 'Az qalır...'];
+  document.getElementById('progressLabel').textContent = labels[Math.min(attempt, labels.length-1)];
+  try {
+    const res = await apiFetch(`${API_BASE}/api/cv/${analysisId}`);
+    const data = await res.json();
+    if (data.status === 'DONE' || data.status === 'COMPLETED') {
+      hideProgressBar();
+      showAnalysisResult(data);
+      // Tarixi yenilə
+      const idx = analyses.findIndex(a => a.id === data.id);
+      if (idx >= 0) analyses[idx] = data; else analyses.push(data);
+      renderOverview();
+      setPageLoading('analyze', false);
+    } else if (data.status === 'FAILED') {
+      hideProgressBar();
+      showPageAlert('alertAnalyze', 'error', data.recommendations || 'Analiz zamanı xəta baş verdi.');
+      setPageLoading('analyze', false);
+    } else {
+      // Hələ PROCESSING — 2 saniyə gözlə, təkrar yoxla
+      setTimeout(() => pollUntilDone(analysisId, attempt + 1), 2000);
+    }
+  } catch(e) {
+    hideProgressBar();
+    showPageAlert('alertAnalyze', 'error', 'Server ilə əlaqə kəsildi.');
+    setPageLoading('analyze', false);
+  }
+}
+
+function showProgressBar() {
+  let p = 0;
+  document.getElementById('progressWrap').style.display = 'block';
+  const interval = setInterval(() => {
+    p = Math.min(p + Math.random() * 15, 90);
+    document.getElementById('progressFill').style.width = p + '%';
+    document.getElementById('progressPct').textContent = Math.round(p) + '%';
+    if (p >= 90) clearInterval(interval);
+  }, 300);
+  document.getElementById('progressWrap')._interval = interval;
+}
+function hideProgressBar() {
+  clearInterval(document.getElementById('progressWrap')._interval);
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+  setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 600);
+}
+
+function showAnalysisResult(data) {
+  const card = document.getElementById('resultCard');
+  card.style.display = 'block';
+  document.getElementById('resultFileName').textContent = data.originalFileName || '';
+  const ats = data.atsScore;
+  const badgeEl = document.getElementById('atsScoreBadge');
+  if (ats) {
+    const cls = parseInt(ats) >= 70 ? 'high' : parseInt(ats) >= 50 ? 'mid' : 'low';
+    badgeEl.innerHTML = `<span class="score-badge ${cls}">ATS: ${ats}</span>`;
+  }
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-grid" id="analysisResult">
+      ${data.strengths ? `<div class="result-item"><div class="result-item-label">💪 Güclü tərəflər</div><div class="result-item-value">${data.strengths}</div></div>` : ''}
+      ${data.improvements ? `<div class="result-item"><div class="result-item-label">🎯 İnkişaf sahələri</div><div class="result-item-value">${data.improvements}</div></div>` : ''}
+      ${data.skills ? `<div class="result-item full"><div class="result-item-label">🛠 Bacarıqlar</div><div class="result-item-value">${data.skills}</div></div>` : ''}
+      ${data.professionalSummary ? `<div class="result-item full"><div class="result-item-label">📋 Peşəkar xülasə</div><div class="result-item-value">${data.professionalSummary}</div></div>` : ''}
+      ${data.recommendations ? `<div class="result-item full"><div class="result-item-label">💡 Tövsiyələr</div><div class="result-item-value">${data.recommendations}</div></div>` : ''}
+    </div>`;
+  // Show benchmark after result
+  if (ats) {
+    setTimeout(() => injectBenchmarkAfterAnalysis(ats), 100);
+  }
+}
+
+async function viewAnalysis(id) {
+  showPage('analyze');
+  try {
+    const res = await apiFetch(`${API_BASE}/api/cv/${id}`);
+    const data = await res.json();
+    if (res.ok) showAnalysisResult(data);
+  } catch(e) {}
+}
+
+// JOB MATCH
+function loadJobMatchSelect() {
+  const sel = document.getElementById('jobMatchSelect');
+  sel.innerHTML = '<option value="">— Analiz seçin —</option>';
+  analyses.forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = a.originalFileName || a.id;
+    sel.appendChild(opt);
+  });
+}
+
+async function analyzeJobMatch() {
+  const analysisId = document.getElementById('jobMatchSelect').value;
+  const jobDescription = document.getElementById('jobDescription').value.trim();
+  if (!analysisId) { showPageAlert('alertJobMatch', 'error', 'Analiz seçin'); return; }
+  if (!jobDescription) { showPageAlert('alertJobMatch', 'error', 'İş elanının mətnini daxil edin'); return; }
+  setPageLoading('jobmatch', true);
+  try {
+    const res = await apiFetch(`${API_BASE}/api/cv/job-match`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ analysisId, jobDescription })
+    });
+    if (res.status === 401) { logout(); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Xəta baş verdi');
+    // Polling - job match da async-dir
+    await pollJobMatchUntilDone(data.id);
+  } catch(e) {
+    showPageAlert('alertJobMatch', 'error', e.message);
+    setPageLoading('jobmatch', false);
+  }
+}
+
+async function pollJobMatchUntilDone(analysisId, attempt = 0) {
+  const MAX_ATTEMPTS = 30;
+  if (attempt >= MAX_ATTEMPTS) {
+    showPageAlert('alertJobMatch', 'error', 'Analiz çox uzun sürdü. Yenidən cəhd edin.');
+    setPageLoading('jobmatch', false);
+    return;
+  }
+  try {
+    const res = await apiFetch(`${API_BASE}/api/cv/${analysisId}`);
+    const data = await res.json();
+    if (data.status === 'DONE' || data.status === 'COMPLETED') {
+      showJobMatchResult(data);
+      setPageLoading('jobmatch', false);
+    } else if (data.status === 'FAILED') {
+      showPageAlert('alertJobMatch', 'error', data.recommendations || 'Analiz zamanı xəta baş verdi.');
+      setPageLoading('jobmatch', false);
+    } else {
+      setTimeout(() => pollJobMatchUntilDone(analysisId, attempt + 1), 2000);
+    }
+  } catch(e) {
+    showPageAlert('alertJobMatch', 'error', 'Server ilə əlaqə kəsildi.');
+    setPageLoading('jobmatch', false);
+  }
+}
+
+function showJobMatchResult(data) {
+  document.getElementById('jobResultCard').style.display = 'block';
+  const score = data.jobMatchScore;
+  const badgeEl = document.getElementById('jobScoreBadge');
+  if (score) {
+    const cls = parseInt(score) >= 70 ? 'high' : parseInt(score) >= 50 ? 'mid' : 'low';
+    badgeEl.innerHTML = `<span class="score-badge ${cls}">Uyğunluq: ${score}</span>`;
+  }
+  document.getElementById('jobResultContent').innerHTML = `
+    <div class="result-grid">
+      ${data.strengths ? `<div class="result-item"><div class="result-item-label">✅ Uyğun tərəflər</div><div class="result-item-value">${data.strengths}</div></div>` : ''}
+      ${data.improvements ? `<div class="result-item"><div class="result-item-label">❗ Çatışmayan bacarıqlar</div><div class="result-item-value">${data.improvements}</div></div>` : ''}
+      ${data.recommendations ? `<div class="result-item full"><div class="result-item-label">💡 Tövsiyələr</div><div class="result-item-value">${data.recommendations}</div></div>` : ''}
+    </div>`;
+}
+
+// ===================== TEMPLATE BUILDER =====================
+let expEntries = [], eduEntries = [], skills = [], softSkills = [], langEntries = [];
+let tplAiText = '';
+
+function tplGoStep(n) {
+  document.querySelectorAll('.tpl-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tpl-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('tpanel' + n).classList.add('active');
+  document.getElementById('tstep' + n).classList.add('active');
+  // Mark previous steps as done
+  for(let i=1;i<n;i++) document.getElementById('tstep'+i).classList.add('done');
+  updateLivePreview();
+}
+
+// EXP ENTRIES
+function addExpEntry() {
+  const id = Date.now();
+  expEntries.push(id);
+  const wrap = document.getElementById('expEntries');
+  const div = document.createElement('div');
+  div.className = 'exp-entry'; div.id = 'exp_'+id;
+  div.innerHTML = `<div class="exp-entry-header"><span class="exp-entry-title">İş #${expEntries.length}</span><button class="remove-btn" onclick="removeEntry('exp',${id})">✕</button></div>
+    <div class="tpl-grid-2">
+      <div class="form-group"><label class="form-label">Şirkət adı</label><input type="text" class="input-field" id="exp_company_${id}" placeholder="ABC Şirkəti" oninput="updateLivePreview()"></div>
+      <div class="form-group"><label class="form-label">Vəzifə</label><input type="text" class="input-field" id="exp_pos_${id}" placeholder="Software Engineer" oninput="updateLivePreview()"></div>
+    </div>
+    <div class="tpl-grid-2">
+      <div class="form-group"><label class="form-label">Başlama tarixi</label><input type="month" class="input-field" id="exp_start_${id}" oninput="updateLivePreview()"></div>
+      <div class="form-group"><label class="form-label">Bitmə tarixi</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="month" class="input-field" id="exp_end_${id}" oninput="updateLivePreview()">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray-600);white-space:nowrap;cursor:pointer;flex-shrink:0;">
+            <input type="checkbox" id="exp_current_${id}" onchange="toggleCurrentJob(${id})" style="accent-color:var(--green-600);width:14px;height:14px;"> İndiki
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Vəzifə təsviri</label><textarea class="textarea-field" id="exp_desc_${id}" style="min-height:70px;" placeholder="Əsas məsuliyyətlər, nailiyyətlər..." oninput="updateLivePreview()"></textarea></div>`;
+  wrap.appendChild(div);
+}
+
+function addEduEntry() {
+  const id = Date.now();
+  eduEntries.push(id);
+  const wrap = document.getElementById('eduEntries');
+  const div = document.createElement('div');
+  div.className = 'exp-entry'; div.id = 'edu_'+id;
+  div.innerHTML = `<div class="exp-entry-header"><span class="exp-entry-title">Təhsil #${eduEntries.length}</span><button class="remove-btn" onclick="removeEntry('edu',${id})">✕</button></div>
+    <div class="tpl-grid-2">
+      <div class="form-group"><label class="form-label">Universitet / Məktəb</label><input type="text" class="input-field" id="edu_school_${id}" placeholder="Bakı Dövlət Universiteti" oninput="updateLivePreview()"></div>
+      <div class="form-group"><label class="form-label">İxtisas / Dərəcə</label><input type="text" class="input-field" id="edu_degree_${id}" placeholder="Kompüter Elmləri, Bakalavr" oninput="updateLivePreview()"></div>
+    </div>
+    <div class="tpl-grid-2">
+      <div class="form-group"><label class="form-label">Başlama tarixi</label><input type="month" class="input-field" id="edu_start_${id}" oninput="updateLivePreview()"></div>
+      <div class="form-group"><label class="form-label">Bitirmə tarixi</label><input type="month" class="input-field" id="edu_end_${id}" oninput="updateLivePreview()"></div>
+    </div>`;
+  wrap.appendChild(div);
+}
+
+function addLangEntry() {
+  const id = Date.now();
+  langEntries.push(id);
+  const wrap = document.getElementById('langEntries');
+  const div = document.createElement('div');
+  div.className = 'exp-entry'; div.id = 'lang_'+id;
+  div.innerHTML = `<div class="exp-entry-header"><span class="exp-entry-title">Dil #${langEntries.length}</span><button class="remove-btn" onclick="removeEntry('lang',${id})">✕</button></div>
+    <div class="tpl-grid-2">
+      <div class="form-group"><label class="form-label">Dil adı</label><input type="text" class="input-field" id="lang_name_${id}" placeholder="İngilis dili" oninput="updateLivePreview()"></div>
+      <div class="form-group"><label class="form-label">Səviyyə</label>
+        <select class="select-field" id="lang_level_${id}" onchange="updateLivePreview()">
+          <option>A1 - Başlanğıc</option><option>A2 - Elementar</option>
+          <option>B1 - Orta</option><option>B2 - Orta-yuxarı</option>
+          <option>C1 - İrəli</option><option>C2 - Ana dili səviyyəsi</option>
+          <option>Ana dili</option>
+        </select>
+      </div>
+    </div>`;
+  wrap.appendChild(div);
+}
+
+function removeEntry(type, id) {
+  const el = document.getElementById(type+'_'+id);
+  if(el) el.remove();
+  if(type==='exp') expEntries = expEntries.filter(x=>x!==id);
+  if(type==='edu') eduEntries = eduEntries.filter(x=>x!==id);
+  if(type==='lang') langEntries = langEntries.filter(x=>x!==id);
+  updateLivePreview();
+}
+
+function addSkill() {
+  const inp = document.getElementById('skillInput');
+  const val = inp.value.trim();
+  if(!val) return;
+  val.split(',').forEach(s => { const t = s.trim(); if(t && !skills.includes(t)) skills.push(t); });
+  inp.value=''; renderSkillTags(); updateLivePreview();
+}
+function addSoftSkill() {
+  const inp = document.getElementById('softSkillInput');
+  const val = inp.value.trim();
+  if(!val) return;
+  val.split(',').forEach(s => { const t = s.trim(); if(t && !softSkills.includes(t)) softSkills.push(t); });
+  inp.value=''; renderSoftSkillTags(); updateLivePreview();
+}
+function removeSkill(idx) { skills.splice(idx,1); renderSkillTags(); updateLivePreview(); }
+function removeSoftSkill(idx) { softSkills.splice(idx,1); renderSoftSkillTags(); updateLivePreview(); }
+function renderSkillTags() {
+  document.getElementById('skillTags').innerHTML = skills.map((s,i)=>`<span class="skill-tag">${s}<button onclick="removeSkill(${i})">×</button></span>`).join('');
+}
+function renderSoftSkillTags() {
+  document.getElementById('softSkillTags').innerHTML = softSkills.map((s,i)=>`<span class="skill-tag">${s}<button onclick="removeSoftSkill(${i})">×</button></span>`).join('');
+}
+
+function fmtMonth(val) {
+  if(!val) return '';
+  const [y, m] = val.split('-');
+  if(!y) return val;
+  const months = ['','Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sep','Okt','Noy','Dek'];
+  return m ? months[parseInt(m)] + ' ' + y : y;
+}
+
+function toggleCurrentJob(id) {
+  const cb = document.getElementById('exp_current_'+id);
+  const endInput = document.getElementById('exp_end_'+id);
+  if(cb && endInput) { endInput.disabled = cb.checked; if(cb.checked) endInput.value=''; updateLivePreview(); }
+}
+
+function getTplData() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const chk = id => { const el = document.getElementById(id); return el ? el.checked : false; };
+  return {
+    firstName: v('tplFirstName'), lastName: v('tplLastName'),
+    jobTitle: v('tplJobTitle'), email: v('tplEmail'),
+    phone: v('tplPhone'), city: v('tplCity'),
+    linkedin: v('tplLinkedin'), about: v('tplAbout'),
+    language: v('tplLanguage'),
+    photoSrc: window._cvPhotoSrc || null,
+    experience: expEntries.map(id => ({
+      company: v('exp_company_'+id), position: v('exp_pos_'+id),
+      start: fmtMonth(v('exp_start_'+id)),
+      end: chk('exp_current_'+id) ? 'İndiki' : fmtMonth(v('exp_end_'+id)),
+      desc: v('exp_desc_'+id)
+    })).filter(e=>e.company||e.position),
+    education: eduEntries.map(id => ({
+      school: v('edu_school_'+id), degree: v('edu_degree_'+id),
+      start: fmtMonth(v('edu_start_'+id)), end: fmtMonth(v('edu_end_'+id))
+    })).filter(e=>e.school),
+    certs: v('tplCerts').split('\n').filter(Boolean),
+    skills, softSkills,
+    languages: langEntries.map(id => ({
+      name: v('lang_name_'+id), level: v('lang_level_'+id)
+    })).filter(e=>e.name)
+  };
+}
+
+function updateLivePreview() {
+  const d = getTplData();
+  const empty = document.getElementById('tplPreviewEmpty');
+  const preview = document.getElementById('tplLivePreview');
+  if(!d.firstName && !d.lastName && !d.jobTitle) { empty.style.display='block'; preview.style.display='none'; return; }
+  empty.style.display='none'; preview.style.display='block';
+  preview.innerHTML = buildCVPreview(d, tplAiText);
+}
+
+function buildCVPreview(d, aiSummary) {
+  const fullName = [d.firstName, d.lastName].filter(Boolean).join(' ') || 'Ad Soyad';
+  const photoHtml = d.photoSrc
+    ? `<img src="${d.photoSrc}" style="width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,0.3);object-fit:cover;flex-shrink:0;" />`
+    : '';
+  let html = `<div class="cv-preview" id="cv-printable">
+    <div class="cv-preview-header" style="display:flex;align-items:center;gap:20px;">
+      ${photoHtml}
+      <div style="flex:1;">
+        <div class="cv-preview-name">${fullName}</div>
+        <div class="cv-preview-title">${d.jobTitle||''}</div>
+        <div class="cv-preview-contacts">
+          ${d.email?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${d.email}</div>`:''}
+          ${d.phone?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14z"/></svg>${d.phone}</div>`:''}
+          ${d.city?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${d.city}</div>`:''}
+          ${d.linkedin?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>${d.linkedin}</div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="cv-preview-body">
+      <div>
+        ${d.skills.length?`<div class="cv-section"><div class="cv-section-title">Bacarıqlar</div><div class="cv-skill-list">${d.skills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.softSkills.length?`<div class="cv-section"><div class="cv-section-title">Yumşaq Bacarıqlar</div><div class="cv-skill-list">${d.softSkills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.languages.length?`<div class="cv-section"><div class="cv-section-title">Dil Bilikləri</div>${d.languages.map(l=>`<div class="cv-lang-item"><span class="cv-lang-name">${l.name}</span><span class="cv-lang-level">${l.level}</span></div>`).join('')}</div>`:''}
+        ${d.certs.filter(Boolean).length?`<div class="cv-section"><div class="cv-section-title">Sertifikatlar</div>${d.certs.filter(Boolean).map(cert=>`<div class="cv-item-desc" style="padding:4px 0;border-bottom:1px solid var(--gray-100);">✓ ${cert}</div>`).join('')}</div>`:''}
+      </div>
+      <div>
+        ${d.about?`<div class="cv-section"><div class="cv-section-title">Haqqımda</div><div class="cv-item-desc">${d.about}</div></div>`:''}
+        ${d.experience.length?`<div class="cv-section"><div class="cv-section-title">İş Təcrübəsi</div>${d.experience.map(e=>`<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.position||''}</span><span class="cv-item-date">${[e.start,e.end].filter(Boolean).join(' — ')}</span></div><div class="cv-item-sub">${e.company||''}</div><div class="cv-item-desc">${e.desc||''}</div></div>`).join('')}</div>`:''}
+        ${d.education.length?`<div class="cv-section"><div class="cv-section-title">Təhsil</div>${d.education.map(e=>`<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.school||''}</span><span class="cv-item-date">${[e.start,e.end].filter(Boolean).join(' — ')}</span></div><div class="cv-item-sub">${e.degree||''}</div></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+    ${aiSummary?`<div class="cv-ai-section"><div class="cv-section-title" style="margin-bottom:10px;">AI Peşəkar Xülasə</div><div class="cv-ai-text">${aiSummary}</div></div>`:''}
+  </div>`;
+  return html;
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  if(file.size > 2*1024*1024) { alert('Şəkil 2MB-dan böyük olmamalıdır'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    window._cvPhotoSrc = e.target.result;
+    document.getElementById('photoImg').src = e.target.result;
+    document.getElementById('photoImg').style.display = 'block';
+    document.getElementById('photoIcon').style.display = 'none';
+    document.getElementById('photoRemoveBtn').style.display = 'inline-flex';
+    updateLivePreview();
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto() {
+  window._cvPhotoSrc = null;
+  document.getElementById('photoImg').style.display='none';
+  document.getElementById('photoImg').src='';
+  document.getElementById('photoIcon').style.display='block';
+  document.getElementById('photoRemoveBtn').style.display='none';
+  document.getElementById('photoInput').value='';
+  updateLivePreview();
+}
+
+function printCV() {
+  const el = document.getElementById('cv-printable');
+  if(!el) { alert('Əvvəlcə CV yaradın'); return; }
+  const w = window.open('', '_blank', 'width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:white;}
+    .cv-preview{font-family:'Plus Jakarta Sans',sans-serif;}
+    .cv-preview-header{background:linear-gradient(135deg,#166534,#14532d);padding:28px 32px;color:white;display:flex;align-items:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .cv-preview-name{font-family:'Fraunces',serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:3px;}
+    .cv-preview-title{font-size:14px;color:rgba(255,255,255,0.8);margin-bottom:12px;}
+    .cv-preview-contacts{display:flex;flex-wrap:wrap;gap:12px;}
+    .cv-preview-contact{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.75);}
+    .cv-preview-body{padding:24px 32px;display:grid;grid-template-columns:1fr 1.8fr;gap:24px;}
+    .cv-section-title{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#16a34a;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid #dcfce7;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .cv-section{margin-bottom:18px;}
+    .cv-item{margin-bottom:12px;}
+    .cv-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;}
+    .cv-item-title{font-size:13px;font-weight:700;color:#111827;}
+    .cv-item-date{font-size:10px;color:#9ca3af;}
+    .cv-item-sub{font-size:12px;color:#15803d;font-weight:600;margin-bottom:3px;}
+    .cv-item-desc{font-size:11px;color:#4b5563;line-height:1.6;}
+    .cv-skill-list{display:flex;flex-wrap:wrap;gap:5px;}
+    .cv-skill-pill{background:#f0fdf4;border:1px solid #dcfce7;color:#166534;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .cv-lang-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f9fafb;}
+    .cv-lang-name{font-size:12px;font-weight:600;}
+    .cv-lang-level{font-size:10px;color:#6b7280;}
+    .cv-ai-section{padding:16px 32px 24px;background:#f9fafb;border-top:1px solid #f3f4f6;}
+    .cv-ai-text{font-size:12px;color:#374151;line-height:1.7;white-space:pre-wrap;}
+    @media print{body{margin:0;}@page{margin:0.5cm;}}
+  </style></head><body>${el.outerHTML}</body></html>`);
+  w.document.close();
+  w.onload = () => { w.focus(); w.print(); };
+}
+
+async function generateTemplate() {
+  const d = getTplData();
+  const skillsStr = [...d.skills, ...d.softSkills].join(', ');
+  const expStr = d.experience.map(e=>`${e.position} at ${e.company} (${e.start}-${e.end}): ${e.desc}`).join('; ');
+  if (!d.firstName && !d.jobTitle) { showPageAlert('alertTemplate','error','Ad və peşəni doldurun'); return; }
+  if (!skillsStr && !expStr) { showPageAlert('alertTemplate','error','Bacarıq və ya iş təcrübəsi daxil edin'); return; }
+  setPageLoading('template', true);
+  try {
+    const experience = expStr || 'Müxtəlif sahələrdə təcrübə';
+    const skills = skillsStr || 'Geniş bacarıq dəsti';
+    const language = d.language;
+    const params = new URLSearchParams({ skills, experience, language });
+    const res = await apiFetch(`${API_BASE}/api/cv/template?${params}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Xəta baş verdi');
+    tplAiText = data.template || data.content || '';
+    updateLivePreview();
+    tplGoStep(5);
+  } catch(e) {
+    showPageAlert('alertTemplate','error', e.message);
+  } finally {
+    setPageLoading('template', false);
+  }
+}
+
+function copyTemplate() {
+  const d = getTplData();
+  const fullName = [d.firstName, d.lastName].filter(Boolean).join(' ');
+  let text = `${fullName}\n${d.jobTitle}\n${d.email} | ${d.phone} | ${d.city}\n\n`;
+  if(d.about) text += `HAQQIMDA\n${d.about}\n\n`;
+  if(d.experience.length) { text += `İŞ TƏCRÜBƏSİ\n`; d.experience.forEach(e=>{ text += `${e.position} — ${e.company} (${e.start}–${e.end})\n${e.desc}\n`; }); text += '\n'; }
+  if(d.education.length) { text += `TƏHSİL\n`; d.education.forEach(e=>{ text += `${e.school} — ${e.degree} (${e.start}–${e.end})\n`; }); text += '\n'; }
+  if(d.skills.length) text += `BACARIQLAR\n${d.skills.join(', ')}\n\n`;
+  if(tplAiText) text += `AI XÜLASƏSİ\n${tplAiText}`;
+  navigator.clipboard.writeText(text).then(()=>{ showPageAlert('alertTemplate','success','CV mətn kopyalandı!'); });
+}
+
+// HELPERS
+function showPageAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  const icons = {
+    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/></svg>',
+    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+  };
+  el.innerHTML = `<div class="alert ${type}">${icons[type]}<span>${msg}</span></div>`;
+  setTimeout(() => { el.innerHTML = ''; }, 5000);
+}
+function clearPageAlert(id) { document.getElementById(id).innerHTML = ''; }
+
+function setPageLoading(page, loading) {
+  const map = {
+    analyze: ['analyzeBtn','analyzeSpinner','analyzeIcon','analyzeBtnText','Analiz Et','Analiz edilir...'],
+    jobmatch: ['jobMatchBtn','jobMatchSpinner','jobMatchIcon','jobMatchBtnText','Uyğunluğu Yoxla','Yoxlanılır...'],
+    template: ['tplBtn','tplSpinner','tplIcon','tplBtnText','CV Yarat','Yaradılır...']
+  };
+  const [btnId, spinnerId, iconId, textId, normalText, loadingText] = map[page];
+  document.getElementById(btnId).disabled = loading;
+  document.getElementById(spinnerId).style.display = loading ? 'block' : 'none';
+  document.getElementById(iconId).style.display = loading ? 'none' : 'block';
+  document.getElementById(textId).textContent = loading ? loadingText : normalText;
+}
+
+// ============================================================
+// PHOTO UPLOAD
+// ============================================================
+let photoDataUrl = null;
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Fayl 2MB-dan böyük ola bilməz'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    photoDataUrl = ev.target.result;
+    document.getElementById('photoImg').src = photoDataUrl;
+    document.getElementById('photoImg').style.display = 'block';
+    document.getElementById('photoIcon').style.display = 'none';
+    document.getElementById('photoRemoveBtn').style.display = 'inline-flex';
+    updateLivePreview();
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto() {
+  photoDataUrl = null;
+  document.getElementById('photoImg').style.display = 'none';
+  document.getElementById('photoIcon').style.display = 'block';
+  document.getElementById('photoRemoveBtn').style.display = 'none';
+  document.getElementById('photoInput').value = '';
+  updateLivePreview();
+}
+
+// ============================================================
+// DATE HELPERS
+// ============================================================
+function formatMonth(val) {
+  if (!val) return '';
+  const [y, m] = val.split('-');
+  if (!y || !m) return val;
+  const months = ['','Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+  return `${months[parseInt(m)] || m} ${y}`;
+}
+function toggleCurrentJob(id) {
+  const cb = document.getElementById('exp_current_'+id);
+  const endInput = document.getElementById('exp_end_'+id);
+  if (cb && cb.checked) { endInput.disabled = true; endInput.value = ''; }
+  else if (endInput) { endInput.disabled = false; }
+  updateLivePreview();
+}
+
+// ============================================================
+// PRINT FIX
+// ============================================================
+function printCV() {
+  const preview = document.getElementById('tplLivePreview');
+  if (!preview || preview.style.display === 'none') { alert('Əvvəlcə CV yaradın'); return; }
+  let area = document.getElementById('cv-print-area');
+  if (!area) { area = document.createElement('div'); area.id = 'cv-print-area'; document.body.appendChild(area); }
+  area.innerHTML = preview.innerHTML;
+  window.print();
+  setTimeout(() => { area.innerHTML = ''; }, 1000);
+}
+
+// Override window.print calls from template buttons
+document.addEventListener('click', function(e) {
+  if (e.target.closest('button') && e.target.closest('#page-template')) {
+    const btn = e.target.closest('button');
+    if (btn.onclick && btn.onclick.toString().includes('window.print')) {
+      e.preventDefault(); e.stopPropagation(); printCV();
+    }
+  }
+});
+
+// Override buildCVPreview to include photo
+const _origBuildCV = buildCVPreview;
+// Photo added inline in buildCVPreview via photoDataUrl global
+
+// ============================================================
+// MOCK INTERVIEW
+// ============================================================
+let interviewQuestions = [];
+let selectedFormat = 'US';
+
+function loadInterviewSelect() {
+  const sel = document.getElementById('interviewSelect');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">— Seçin —</option>';
+  analyses.forEach(a => {
+    if (a.status === 'DONE' || a.status === 'COMPLETED') {
+      const opt = document.createElement('option');
+      opt.value = a.id; opt.textContent = a.originalFileName || a.id;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+async function generateInterview() {
+  const analysisId = document.getElementById('interviewSelect').value;
+  const company = document.getElementById('interviewCompany').value.trim();
+  const type = document.getElementById('interviewType').value;
+  const count = document.getElementById('interviewCount').value;
+  if (!analysisId) { showPageAlert('alertInterview','error','CV analizi seçin'); return; }
+
+  const analysis = analyses.find(a => a.id === analysisId);
+  const cvContext = analysis ? `Skills: ${analysis.skills || ''}, Experience: ${analysis.strengths || ''}` : '';
+
+  document.getElementById('interviewGenBtn').disabled = true;
+  document.getElementById('interviewSpinner').style.display = 'block';
+  document.getElementById('interviewIcon').style.display = 'none';
+  document.getElementById('interviewGenBtnText').textContent = 'Hazırlanır...';
+
+  try {
+    const prompt = `Sən peşəkar HR və texniki müsahibə ekspertisən. Aşağıdakı CV məlumatlarına əsasən ${count} ədəd ${type === 'technical' ? 'texniki' : type === 'behavioral' ? 'behavioral/HR' : 'qarışıq texniki və behavioral'} müsahibə sualı hazırla.
+CV məlumatları: ${cvContext}
+${company ? `Şirkət: ${company}` : ''}
+Cavabını YALNIZ JSON formatında ver: {"questions": [{"id":1,"question":"...","type":"technical|behavioral","hint":"Cavabda nə gözlənilir..."},...]}
+Başqa heç nə yazma.`;
+
+    const res = await apiFetch(`${API_BASE}/api/cv/ai-chat`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    let raw = data.text || '{}';
+    raw = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    interviewQuestions = parsed.questions || [];
+    renderInterviewQuestions();
+  } catch(e) {
+    showPageAlert('alertInterview','error','Suallar yaradılarkən xəta: ' + e.message);
+  } finally {
+    document.getElementById('interviewGenBtn').disabled = false;
+    document.getElementById('interviewSpinner').style.display = 'none';
+    document.getElementById('interviewIcon').style.display = 'block';
+    document.getElementById('interviewGenBtnText').textContent = 'Sualları Yarat';
+  }
+}
+
+function renderInterviewQuestions() {
+  const main = document.getElementById('interviewMain');
+  if (!interviewQuestions.length) { main.innerHTML = '<div class="alert error" style="display:flex;"><span>Suallar tapılmadı</span></div>'; return; }
+  main.innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div><div class="card-title">📋 Müsahibə Sualları (${interviewQuestions.length})</div><div class="card-sub">Hər suala cavab yazın, sonra AI feedback verəcək</div></div>
+      </div>
+      <div class="card-body" id="questionsBody">
+        ${interviewQuestions.map(q => `
+          <div class="q-card">
+            <div class="q-card-num">${q.type === 'technical' ? '⚙️ Texniki' : '💬 Behavioral'} — Sual ${q.id}</div>
+            <div class="q-card-text">${q.question}</div>
+            <div style="font-size:12px;color:var(--gray-400);margin-bottom:8px;">💡 ${q.hint || ''}</div>
+            <textarea class="q-card-answer" id="ans_${q.id}" placeholder="Cavabınızı buraya yazın..."></textarea>
+            <div id="feedback_${q.id}" style="margin-top:8px;"></div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <button class="btn-green" onclick="submitInterviewAnswers()" style="width:100%;justify-content:center;font-size:15px;padding:14px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg>
+      Cavabları Göndər və Feedback Al
+    </button>`;
+}
+
+async function submitInterviewAnswers() {
+  const answers = interviewQuestions.map(q => ({
+    id: q.id, question: q.question,
+    answer: document.getElementById('ans_'+q.id)?.value?.trim() || ''
+  })).filter(a => a.answer);
+
+  if (!answers.length) { alert('Ən azı bir suala cavab yazın'); return; }
+
+  const submitBtn = document.querySelector('#page-interview .btn-green:last-child');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Qiymətləndirilir...'; }
+
+  try {
+    const prompt = `Sən müsahibə qiymətləndiricisisən. Aşağıdakı sual-cavab cütlərini qiymətləndir.
+${answers.map(a=>`Sual ${a.id}: ${a.question}\nCavab: ${a.answer}`).join('\n\n')}
+Cavabını YALNIZ JSON formatında ver:
+{"feedbacks": [{"id":1,"score":75,"summary":"Cavab haqqında qısa rəy","improvement":"Necə yaxşılaşdırmaq olar","example":"Nümunə daha yaxşı cavab"},...]}
+Başqa heç nə yazma.`;
+
+    const res = await apiFetch(`${API_BASE}/api/cv/ai-chat`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    let raw = (data.text || '{}').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    (parsed.feedbacks || []).forEach(fb => {
+      const el = document.getElementById('feedback_'+fb.id);
+      if (!el) return;
+      const cls = fb.score >= 75 ? 'score-high' : fb.score >= 50 ? 'score-mid' : 'score-low';
+      el.innerHTML = `<div style="background:var(--blue-50);border:1px solid var(--blue-200);border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <div class="score-circle ${cls}">${fb.score}%</div>
+          <div style="font-size:14px;color:var(--gray-700);">${fb.summary}</div>
+        </div>
+        ${fb.improvement ? `<div style="font-size:13px;color:var(--gray-600);margin-bottom:6px;"><strong>📈 Yaxşılaşdırma:</strong> ${fb.improvement}</div>` : ''}
+        ${fb.example ? `<div style="font-size:13px;color:var(--green-700);background:var(--green-50);padding:8px 12px;border-radius:8px;"><strong>✅ Nümunə cavab:</strong> ${fb.example}</div>` : ''}
+      </div>`;
+    });
+  } catch(e) {
+    alert('Feedback zamanı xəta: ' + e.message);
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Cavabları Göndər və Feedback Al'; }
+  }
+}
+
+// ============================================================
+// SALARY ANALYSIS
+// ============================================================
+function loadSalarySelect() {
+  const sel = document.getElementById('salarySelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Seçin —</option>';
+  analyses.forEach(a => {
+    if (a.status === 'DONE' || a.status === 'COMPLETED') {
+      const opt = document.createElement('option');
+      opt.value = a.id; opt.textContent = a.originalFileName || a.id;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+async function analyzeSalary() {
+  const analysisId = document.getElementById('salarySelect').value;
+  const market = document.getElementById('salaryMarket').value;
+  const currency = document.getElementById('salaryCurrency').value;
+  if (!analysisId) { showPageAlert('alertSalary','error','CV analizi seçin'); return; }
+
+  const analysis = analyses.find(a => a.id === analysisId);
+  const cvContext = analysis ? `Bacarıqlar: ${analysis.skills||''}, Güclü tərəflər: ${analysis.strengths||''}, ATS Xalı: ${analysis.atsScore||''}` : '';
+
+  document.getElementById('salaryBtn').disabled = true;
+  document.getElementById('salarySpinner').style.display = 'block';
+  document.getElementById('salaryIcon').style.display = 'none';
+  document.getElementById('salaryBtnText').textContent = 'Hesablanır...';
+
+  try {
+    const marketNames = {AZ:'Azərbaycan',EU:'Avropa',US:'ABŞ',REMOTE:'Remote/Beynəlxalq'};
+    const prompt = `Sən əmək bazarı ekspertisən. Aşağıdakı CV məlumatlarına əsasən ${marketNames[market]} bazarında ${currency} valyutasında aylıq maaş analizi et.
+CV məlumatları: ${cvContext}
+YALNIZ JSON formatında cavab ver:
+{"min":3000,"max":6000,"mid":4500,"marketMin":2000,"marketMid":4000,"marketMax":8000,"factors":[{"skill":"Python","impact":"+15%","note":"Yüksək tələbat"}],"negotiation":"Müsahibədə maaş danışığı üçün 3-5 cümlə məsləhət..."}
+Başqa heç nə yazma. Rəqəmlər ${currency} cinsindən olsun.`;
+
+    const res = await apiFetch(`${API_BASE}/api/cv/ai-chat`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    let raw = (data.text||'{}').replace(/```json|```/g,'').trim();
+    const d = JSON.parse(raw);
+
+    document.getElementById('salaryMin').textContent = (d.min||'—').toLocaleString();
+    document.getElementById('salaryMax').textContent = (d.max||'—').toLocaleString();
+    document.getElementById('salaryCurrencyLabel').textContent = currency + '/ay';
+    document.getElementById('salaryMarketMin').textContent = (d.marketMin||'').toLocaleString();
+    document.getElementById('salaryMarketMid').textContent = 'Orta: ' + (d.marketMid||'').toLocaleString();
+    document.getElementById('salaryMarketMax').textContent = (d.marketMax||'').toLocaleString();
+    const pct = d.marketMax ? Math.round(((d.mid||0) - (d.marketMin||0)) / ((d.marketMax||1) - (d.marketMin||0)) * 100) : 60;
+    setTimeout(() => { document.getElementById('salaryBarFill').style.width = Math.min(Math.max(pct,10),95) + '%'; }, 100);
+
+    if (d.factors?.length) {
+      document.getElementById('salaryFactors').innerHTML = d.factors.map(f =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+          <span style="font-size:13px;font-weight:600;color:var(--gray-800);">${f.skill}</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:var(--gray-500);">${f.note||''}</span>
+            <span style="font-size:13px;font-weight:700;color:var(--green-600);">${f.impact}</span>
+          </div>
+        </div>`).join('');
+    }
+    document.getElementById('salaryNegotiation').textContent = d.negotiation || '';
+    document.getElementById('salaryResult').style.display = 'block';
+    document.getElementById('salaryEmpty').style.display = 'none';
+  } catch(e) {
+    showPageAlert('alertSalary','error','Hesablama zamanı xəta: ' + e.message);
+  } finally {
+    document.getElementById('salaryBtn').disabled = false;
+    document.getElementById('salarySpinner').style.display = 'none';
+    document.getElementById('salaryIcon').style.display = 'block';
+    document.getElementById('salaryBtnText').textContent = 'Maaşı Hesabla';
+  }
+}
+
+// ============================================================
+// CV LOCALIZATION
+// ============================================================
+function loadLocalizeSelect() {
+  const sel = document.getElementById('localizeSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Seçin —</option>';
+  analyses.forEach(a => {
+    if (a.status === 'DONE' || a.status === 'COMPLETED') {
+      const opt = document.createElement('option');
+      opt.value = a.id; opt.textContent = a.originalFileName || a.id;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function selectFormat(fmt) {
+  selectedFormat = fmt;
+  document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('fmt-'+fmt.toLowerCase()).classList.add('selected');
+}
+
+async function localizeCV() {
+  const analysisId = document.getElementById('localizeSelect').value;
+  const outputLang = document.getElementById('localizeOutputLang').value;
+  if (!analysisId) { showPageAlert('alertLocalize','error','CV analizi seçin'); return; }
+
+  const analysis = analyses.find(a => a.id === analysisId);
+  if (!analysis) return;
+  const cvContext = `Bacarıqlar: ${analysis.skills||''}, Güclü tərəflər: ${analysis.strengths||''}, Peşəkar xülasə: ${analysis.professionalSummary||''}, Tövsiyələr: ${analysis.recommendations||''}`;
+
+  const formatDescriptions = {
+    US: 'ABŞ Tech formatı — ATS-optimized, bullet pointlər, quantified achievements, "Led", "Built", "Improved" kimi güclü feillərlə başlayan cümlələr, hər nailiyyəti faizlə/rəqəmlə ifadə et',
+    EU: 'Avropa Europass formatı — strukturlu, formal ton, şəxsi məlumatlar ətraflı, motivasiya hissəsi əlavə et',
+    UK: 'Britaniya formatı — 2 səhifə, personal statement əlavə et, GCSE/A-level analogi, referee section',
+    STARTUP: 'Startup/Tech format — çox qısa, impact-first, hər şeyi bullet ilə, "shipped", "scaled", "hacked" kimi texniki dil'
+  };
+  const langNames = {EN:'English',DE:'Deutsch',FR:'Français',AZ:'Azərbaycan dili'};
+
+  document.getElementById('localizeBtn').disabled = true;
+  document.getElementById('localizeSpinner').style.display = 'block';
+  document.getElementById('localizeIcon').style.display = 'none';
+  document.getElementById('localizeBtnText').textContent = 'Uyğunlaşdırılır...';
+
+  try {
+    const prompt = `Sən beynəlxalq CV yazma ekspertisən. Aşağıdakı CV məlumatlarını ${formatDescriptions[selectedFormat]} standartlarına uyğun şəkildə ${langNames[outputLang]} dilində yenidən yaz.
+Sadəcə tərcümə etmə — tam uyğunlaşdır, cümle strukturlarını, ton və dili standarta uyğun dəyiş.
+
+CV məlumatları:
+${cvContext}
+
+Hazır CV mətni yaz. Bölmələr: SUMMARY, EXPERIENCE, SKILLS, EDUCATION formatında olsun.`;
+
+    const res = await apiFetch(`${API_BASE}/api/cv/ai-chat`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    const text = data.text || 'Nəticə alınmadı';
+
+    const formatNames = {US:'🇺🇸 ABŞ Formatı',EU:'🇪🇺 Europass',UK:'🇬🇧 Britaniya',STARTUP:'🚀 Startup/Tech'};
+    document.getElementById('localizeResultTitle').textContent = formatNames[selectedFormat] + ' — Uyğunlaşdırılmış CV';
+    document.getElementById('localizeResultSub').textContent = langNames[outputLang] + ' dilində';
+    document.getElementById('localizeResultContent').textContent = text;
+    document.getElementById('localizeResultCard').style.display = 'block';
+    document.getElementById('localizeEmpty').style.display = 'none';
+  } catch(e) {
+    showPageAlert('alertLocalize','error','Lokalizasiya zamanı xəta: ' + e.message);
+  } finally {
+    document.getElementById('localizeBtn').disabled = false;
+    document.getElementById('localizeSpinner').style.display = 'none';
+    document.getElementById('localizeIcon').style.display = 'block';
+    document.getElementById('localizeBtnText').textContent = 'CV-ni Uyğunlaşdır';
+  }
+}
+
+function copyLocalizeResult() {
+  const text = document.getElementById('localizeResultContent').textContent;
+  navigator.clipboard.writeText(text).then(() => showPageAlert('alertLocalize','success','Kopyalandı!'));
+}
+
+// ============================================================
+// ALSO UPDATE buildCVPreview to use photo + formatMonth
+// ============================================================
+function buildCVPreview(d, aiSummary) {
+  const fullName = [d.firstName, d.lastName].filter(Boolean).join(' ') || 'Ad Soyad';
+  const photoHtml = photoDataUrl
+    ? `<img src="${photoDataUrl}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.3);flex-shrink:0;" />`
+    : '';
+  let html = `<div class="cv-preview">
+    <div class="cv-preview-header" style="display:flex;gap:20px;align-items:flex-start;">
+      ${photoHtml ? `<div style="flex-shrink:0;">${photoHtml}</div>` : ''}
+      <div style="flex:1;">
+        <div class="cv-preview-name">${fullName}</div>
+        <div class="cv-preview-title">${d.jobTitle||''}</div>
+        <div class="cv-preview-contacts">
+          ${d.email?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${d.email}</div>`:''}
+          ${d.phone?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14z"/></svg>${d.phone}</div>`:''}
+          ${d.city?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${d.city}</div>`:''}
+          ${d.linkedin?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>${d.linkedin}</div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="cv-preview-body">
+      <div>
+        ${d.skills.length?`<div class="cv-section"><div class="cv-section-title">Bacarıqlar</div><div class="cv-skill-list">${d.skills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.softSkills.length?`<div class="cv-section"><div class="cv-section-title">Yumşaq Bacarıqlar</div><div class="cv-skill-list">${d.softSkills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.languages.length?`<div class="cv-section"><div class="cv-section-title">Dil Bilikləri</div>${d.languages.map(l=>`<div class="cv-lang-item"><span class="cv-lang-name">${l.name}</span><span class="cv-lang-level">${l.level}</span></div>`).join('')}</div>`:''}
+        ${d.certs.filter(Boolean).length?`<div class="cv-section"><div class="cv-section-title">Sertifikatlar</div>${d.certs.filter(Boolean).map(c=>`<div class="cv-item-desc" style="padding:4px 0;border-bottom:1px solid var(--gray-100);">✓ ${c}</div>`).join('')}</div>`:''}
+      </div>
+      <div>
+        ${d.about?`<div class="cv-section"><div class="cv-section-title">Haqqımda</div><div class="cv-item-desc">${d.about}</div></div>`:''}
+        ${d.experience.length?`<div class="cv-section"><div class="cv-section-title">İş Təcrübəsi</div>${d.experience.map(e=>{
+          const isCurrent = document.getElementById('exp_current_'+e._id)?.checked;
+          const endLabel = isCurrent ? 'İndiki' : formatMonth(e.end);
+          return `<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.position||''}</span><span class="cv-item-date">${formatMonth(e.start)} ${endLabel ? '— '+endLabel : ''}</span></div><div class="cv-item-sub">${e.company||''}</div><div class="cv-item-desc">${e.desc||''}</div></div>`;
+        }).join('')}</div>`:''}
+        ${d.education.length?`<div class="cv-section"><div class="cv-section-title">Təhsil</div>${d.education.map(e=>`<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.school||''}</span><span class="cv-item-date">${formatMonth(e.start)} ${e.end ? '— '+formatMonth(e.end) : ''}</span></div><div class="cv-item-sub">${e.degree||''}</div></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+    ${aiSummary?`<div class="cv-ai-section"><div class="cv-section-title" style="margin-bottom:10px;">AI Peşəkar Xülasə</div><div class="cv-ai-text">${aiSummary}</div></div>`:''}
+  </div>`;
+  return html;
+}
+
+// Update getTplData to pass _id for current job check
+const _origGetTplData = getTplData;
+function getTplData() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  return {
+    firstName: v('tplFirstName'), lastName: v('tplLastName'),
+    jobTitle: v('tplJobTitle'), email: v('tplEmail'),
+    phone: v('tplPhone'), city: v('tplCity'),
+    linkedin: v('tplLinkedin'), about: v('tplAbout'),
+    language: v('tplLanguage'),
+    experience: expEntries.map(id => ({
+      _id: id,
+      company: v('exp_company_'+id), position: v('exp_pos_'+id),
+      start: v('exp_start_'+id),
+      end: document.getElementById('exp_current_'+id)?.checked ? 'İndiki' : v('exp_end_'+id),
+      desc: v('exp_desc_'+id)
+    })).filter(e=>e.company||e.position),
+    education: eduEntries.map(id => ({
+      school: v('edu_school_'+id), degree: v('edu_degree_'+id),
+      start: v('edu_start_'+id), end: v('edu_end_'+id)
+    })).filter(e=>e.school),
+    certs: v('tplCerts').split('\n').filter(Boolean),
+    skills, softSkills,
+    languages: langEntries.map(id => ({
+      name: v('lang_name_'+id), level: v('lang_level_'+id)
+    })).filter(e=>e.name)
+  };
+}
+
+
+// ============================================================
+// PDF DOWNLOAD (real download, not print dialog)
+// ============================================================
+async function downloadCVasPDF() {
+  const preview = document.getElementById('tplLivePreview');
+  if (!preview || preview.style.display === 'none') {
+    alert('Əvvəlcə CV yaradın');
+    return;
+  }
+  // Load html2pdf if not loaded
+  if (!window.html2pdf) {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    document.head.appendChild(script);
+    await new Promise(resolve => { script.onload = resolve; });
+  }
+  const d = getTplData();
+  const fullName = [d.firstName, d.lastName].filter(Boolean).join('_') || 'CV';
+  const clone = preview.cloneNode(true);
+  clone.style.width = '794px';
+  clone.style.display = 'block';
+  clone.style.background = 'white';
+  document.body.appendChild(clone);
+  const opt = {
+    margin: 0,
+    filename: `${fullName}_CV.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+    jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+  };
+  try {
+    await html2pdf().set(opt).from(clone).save();
+  } finally {
+    document.body.removeChild(clone);
+  }
+  showPageAlert('alertTemplate', 'success', 'PDF uğurla yükləndi!');
+}
+
+// ============================================================
+// SAVE CV TO STORAGE (window.storage API)
+// ============================================================
+async function saveCVToStorage() {
+  const preview = document.getElementById('tplLivePreview');
+  if (!preview || preview.style.display === 'none') {
+    showPageAlert('alertTemplate', 'error', 'Əvvəlcə CV yaradın');
+    return;
+  }
+  const d = getTplData();
+  if (!d.firstName && !d.jobTitle) {
+    showPageAlert('alertTemplate', 'error', 'Ad və peşəni doldurun');
+    return;
+  }
+  const cvData = {
+    id: 'cv_' + Date.now(),
+    savedAt: new Date().toISOString(),
+    fullName: [d.firstName, d.lastName].filter(Boolean).join(' '),
+    jobTitle: d.jobTitle,
+    skills: d.skills,
+    softSkills: d.softSkills,
+    languages: d.languages,
+    experience: d.experience,
+    education: d.education,
+    about: d.about,
+    language: d.language,
+    htmlPreview: preview.innerHTML,
+    aiSummary: tplAiText || ''
+  };
+  try {
+    // List existing CVs
+    let cvList = [];
+    try {
+      const saved = localStorage.getItem('cvpro_saved_cvs');
+      cvList = saved ? JSON.parse(saved) : [];
+    } catch(e) { cvList = []; }
+    // Save CV data
+    localStorage.setItem(cvData.id, JSON.stringify(cvData));
+    // Update list
+    cvList.push({ id: cvData.id, fullName: cvData.fullName, jobTitle: cvData.jobTitle, savedAt: cvData.savedAt });
+    localStorage.setItem('cvpro_saved_cvs', JSON.stringify(cvList));
+    // Also inject into global analyses array so İnkişaf Planı can find it
+    const analysisEntry = {
+      id: cvData.id,
+      fileName: `${cvData.fullName} (Şablon)`,
+      profession: cvData.jobTitle,
+      skills: d.skills ? d.skills.join(', ') : '',
+      strengths: tplAiText || '',
+      analyzedAt: cvData.savedAt,
+      fromTemplate: true
+    };
+    analyses.push(analysisEntry);
+    showPageAlert('alertTemplate', 'success', '✅ CV bazaya uğurla saxlanıldı! İnkişaf Planı bölməsindən istifadə edə bilərsiniz.');
+  } catch(e) {
+    showPageAlert('alertTemplate', 'error', 'Saxlama zamanı xəta: ' + e.message);
+  }
+}
+
+// ============================================================
+// BENCHMARK SYSTEM
+// ============================================================
+function computeBenchmark(atsScore) {
+  // Simulate benchmark: score vs country average
+  const score = parseInt(atsScore) || 50;
+  // Country average around 58, std dev ~15
+  const countryAvg = 58;
+  const totalUsers = 2847;
+  // percentile calculation
+  const z = (score - countryAvg) / 15;
+  const percentile = Math.min(99, Math.max(1, Math.round(50 + z * 34)));
+  const rank = Math.max(1, Math.round(totalUsers * (1 - percentile / 100)));
+  return { percentile, rank, totalUsers, score };
+}
+
+function showBenchmarkInAnalysis(atsScore) {
+  const bench = computeBenchmark(atsScore);
+  const existing = document.getElementById('analysisBenchmark');
+  if (!existing) return;
+  existing.style.display = 'block';
+  document.getElementById('benchPercentVal').textContent = bench.percentile + '%';
+  document.getElementById('benchRankVal').textContent = `#${bench.rank} / ${bench.totalUsers.toLocaleString()}`;
+  document.getElementById('benchBarVal').style.width = bench.percentile + '%';
+  let msg = '';
+  if (bench.percentile >= 80) msg = `🏆 Əla! CV-niz Azərbaycan istifadəçilərinin ilk ${100-bench.percentile}%-i arasındadır.`;
+  else if (bench.percentile >= 60) msg = `💪 Yaxşı nəticə! Bir neçə yaxşılaşma ilə TOP 20%-ə daxil ola bilərsiniz.`;
+  else if (bench.percentile >= 40) msg = `📈 Orta səviyyə. AI tövsiyələrini tətbiq etməklə reytinqinizi artırın.`;
+  else msg = `🚀 Potensialınız yüksəkdir! Tövsiyələrə əməl edərək sürətlə irəliləyin.`;
+  document.getElementById('benchMsgVal').textContent = msg;
+}
+
+// ============================================================
+// LANGUAGE-AWARE CV SECTION TITLES
+// ============================================================
+const cvSectionTitles = {
+  AZ: { skills: 'Bacarıqlar', softSkills: 'Yumşaq Bacarıqlar', languages: 'Dil Bilikləri', certs: 'Sertifikatlar', about: 'Haqqımda', experience: 'İş Təcrübəsi', education: 'Təhsil', aiSummary: 'AI Peşəkar Xülasə' },
+  EN: { skills: 'Skills', softSkills: 'Soft Skills', languages: 'Languages', certs: 'Certifications', about: 'About Me', experience: 'Work Experience', education: 'Education', aiSummary: 'AI Professional Summary' },
+  TR: { skills: 'Beceriler', softSkills: 'Yumuşak Beceriler', languages: 'Dil Bilgisi', certs: 'Sertifikalar', about: 'Hakkımda', experience: 'İş Deneyimi', education: 'Eğitim', aiSummary: 'AI Profesyonel Özet' },
+  RU: { skills: 'Навыки', softSkills: 'Гибкие навыки', languages: 'Знание языков', certs: 'Сертификаты', about: 'Обо мне', experience: 'Опыт работы', education: 'Образование', aiSummary: 'AI Профессиональное резюме' }
+};
+
+// Override buildCVPreview to support language
+const __origBuildCVPreview = buildCVPreview;
+function buildCVPreview(d, aiSummary) {
+  const lang = d.language || 'AZ';
+  const t = cvSectionTitles[lang] || cvSectionTitles['AZ'];
+  const fullName = [d.firstName, d.lastName].filter(Boolean).join(' ') || 'Ad Soyad';
+  const photoHtml = photoDataUrl
+    ? `<img src="${photoDataUrl}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.3);flex-shrink:0;" />`
+    : '';
+  let html = `<div class="cv-preview">
+    <div class="cv-preview-header" style="display:flex;gap:20px;align-items:flex-start;">
+      ${photoHtml ? `<div style="flex-shrink:0;">${photoHtml}</div>` : ''}
+      <div style="flex:1;">
+        <div class="cv-preview-name">${fullName}</div>
+        <div class="cv-preview-title">${d.jobTitle||''}</div>
+        <div class="cv-preview-contacts">
+          ${d.email?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${d.email}</div>`:''}
+          ${d.phone?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14z"/></svg>${d.phone}</div>`:''}
+          ${d.city?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${d.city}</div>`:''}
+          ${d.linkedin?`<div class="cv-preview-contact"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>${d.linkedin}</div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="cv-preview-body">
+      <div>
+        ${d.skills.length?`<div class="cv-section"><div class="cv-section-title">${t.skills}</div><div class="cv-skill-list">${d.skills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.softSkills.length?`<div class="cv-section"><div class="cv-section-title">${t.softSkills}</div><div class="cv-skill-list">${d.softSkills.map(s=>`<span class="cv-skill-pill">${s}</span>`).join('')}</div></div>`:''}
+        ${d.languages.length?`<div class="cv-section"><div class="cv-section-title">${t.languages}</div>${d.languages.map(l=>`<div class="cv-lang-item"><span class="cv-lang-name">${l.name}</span><span class="cv-lang-level">${l.level}</span></div>`).join('')}</div>`:''}
+        ${d.certs.filter(Boolean).length?`<div class="cv-section"><div class="cv-section-title">${t.certs}</div>${d.certs.filter(Boolean).map(c=>`<div class="cv-item-desc" style="padding:4px 0;border-bottom:1px solid var(--gray-100);">✓ ${c}</div>`).join('')}</div>`:''}
+      </div>
+      <div>
+        ${d.about?`<div class="cv-section"><div class="cv-section-title">${t.about}</div><div class="cv-item-desc">${d.about}</div></div>`:''}
+        ${d.experience.length?`<div class="cv-section"><div class="cv-section-title">${t.experience}</div>${d.experience.map(e=>{
+          const isCurrent = document.getElementById('exp_current_'+e._id)?.checked;
+          const endLabel = isCurrent ? 'İndiki' : formatMonth(e.end);
+          return `<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.position||''}</span><span class="cv-item-date">${formatMonth(e.start)} ${endLabel ? '— '+endLabel : ''}</span></div><div class="cv-item-sub">${e.company||''}</div><div class="cv-item-desc">${e.desc||''}</div></div>`;
+        }).join('')}</div>`:''}
+        ${d.education.length?`<div class="cv-section"><div class="cv-section-title">${t.education}</div>${d.education.map(e=>`<div class="cv-item"><div class="cv-item-header"><span class="cv-item-title">${e.school||''}</span><span class="cv-item-date">${formatMonth(e.start)} ${e.end ? '— '+formatMonth(e.end) : ''}</span></div><div class="cv-item-sub">${e.degree||''}</div></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+    ${aiSummary?`<div class="cv-ai-section"><div class="cv-section-title" style="margin-bottom:10px;">${t.aiSummary}</div><div class="cv-ai-text">${aiSummary}</div></div>`:''}
+  </div>`;
+  return html;
+}
+
+// ============================================================
+// LEARNING PLAN
+// ============================================================
+let learningPlan = null;
+let learnCompletedDays = new Set();
+let learnCurrentCvId = null;
+
+async function loadLearningSelect() {
+  const sel = document.getElementById('learnCvSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Analiz seçin —</option>';
+  // Use global analyses from API
+  try {
+    const list = analyses || [];
+    const filtered = list.filter(a => !a.status || a.status === 'DONE' || a.status === 'COMPLETED' || a.fromTemplate);
+    if (filtered.length === 0) {
+      // Try to reload from API
+      try {
+        const res = await apiFetch(`${API_BASE}/api/cv/my`);
+        if (res.ok) {
+          const freshAnalyses = await res.json();
+          const fresh = freshAnalyses.filter(a => !a.status || a.status === 'DONE' || a.status === 'COMPLETED');
+          fresh.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.id;
+            const date = new Date(a.analyzedAt || a.createdAt || Date.now()).toLocaleDateString('az');
+            opt.textContent = `${a.originalFileName || a.fileName || 'CV'} (${date})`;
+            sel.appendChild(opt);
+          });
+          if (fresh.length === 0) {
+            sel.innerHTML = '<option value="">Analiz tapılmadı — əvvəlcə CV Analizi edin</option>';
+          }
+        } else {
+          sel.innerHTML = '<option value="">Analiz tapılmadı — əvvəlcə CV Analizi edin</option>';
+        }
+      } catch(e2) {
+        sel.innerHTML = '<option value="">Analiz tapılmadı — əvvəlcə CV Analizi edin</option>';
+      }
+    } else {
+      filtered.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        const date = new Date(a.analyzedAt || a.createdAt || Date.now()).toLocaleDateString('az');
+        opt.textContent = `${a.originalFileName || a.fileName || (a.fromTemplate ? a.fileName : 'CV')} (${date})`;
+        sel.appendChild(opt);
+      });
+    }
+  } catch(e) {
+    sel.innerHTML = '<option value="">Xəta baş verdi</option>';
+  }
+}
+async function generateLearningPlan() {
+    const cvId = document.getElementById('learnCvSelect').value;
+    const focusArea = document.getElementById('learnFocusArea').value;
+
+    if (!cvId) {
+        document.getElementById('learnAlert').innerHTML =
+            '<div class="alert error">CV seçin</div>';
+        return;
+    }
+
+    document.getElementById('learnGenBtn').disabled = true;
+    document.getElementById('learnSpinner').style.display = 'block';
+
+    try {
+        const cvData = (analyses || []).find(a => String(a.id) === String(cvId));
+        if (!cvData) throw new Error('Analiz tapılmadı');
+
+        learnCurrentCvId = cvId;
+
+        const skillsStr = [
+            cvData.skills,
+            cvData.strengths,
+            cvData.improvements,
+            cvData.aiSummary
+        ].filter(Boolean).join(', ').substring(0, 500);
+
+        const jobTitle =
+            cvData.profession ||
+            cvData.jobTitle ||
+            'mütəxəssis';
+
+        const prompt = `
+Sən karyera inkişaf mütəxəssisisən.
+
+Aşağıdakı CV üçün ${focusArea} sahəsində  1 həftəlik plan hazırla.
+
+CV:
+- Peşə: ${jobTitle}
+- Bacarıqlar: ${skillsStr}
+
+QAYDALAR:
+- 7 gün ,1 həftə
+- Hər gün: day, title, shortTitle, video, article, task, quiz
+- quiz MÜTLƏQ array olmalıdır (string OLMAZ)
+- heç bir text, izah, markdown qaytarma
+- yalnız JSON
+
+MÜTLƏQ bu formatda qaytar:
+
+weeks -> array
+days -> array
+day -> number
+title -> string
+videoUrl -> string
+articleUrl -> string
+task -> string
+quiz -> array of objects
+
+FORMAT:
+{
+  "planTitle": "...",
+  "field": "...",
+  "benchmark": {
+    "percentile": 50,
+    "rank": 1000,
+    "total": 3000,
+    "message": "..."
+  },
+  "weeks": [
+    {
+      "weekNum": 1,
+      "weekTitle": "...",
+      "days": [
+        {
+          "day": 1,
+          "title": "...",
+          "shortTitle": "...",
+          "duration": "1 saat",
+          "videoTitle": "...",
+          "videoUrl": "...",
+          "articleTitle": "...",
+          "articleUrl": "...",
+          "task": "...",
+          "quiz": [
+            {
+              "q": "...",
+              "options": ["A","B","C","D"],
+              "answer": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+`;
+
+        const response = await apiFetch(`${API_BASE}/api/cv/ai-chat`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ prompt, large: true })
+        });
+
+        if (!response.ok) throw new Error('Backend error: ' + response.status);
+
+        const data = await response.json();
+
+        let text = (data.text || '')
+            .replace(/```json/g, '')
+            .replace(/```/g, '')
+            .trim();
+
+        let parsed;
+
+        try {
+            parsed = JSON.parse(text);
+        } catch (e) {
+            console.log("RAW AI:", text);
+            throw new Error("AI düzgün JSON qaytarmadı");
+        }
+
+        learningPlan = parsed;
+
+        const allDays = [];
+        (learningPlan.weeks || []).forEach(w =>
+            (w.days || []).forEach(d => allDays.push(d))
+        );
+
+        renderLearningPlan();
+
+    } catch (e) {
+        document.getElementById('learnAlert').innerHTML =
+            `<div class="alert error">Xəta: ${e.message}</div>`;
+    } finally {
+        document.getElementById('learnGenBtn').disabled = false;
+        document.getElementById('learnSpinner').style.display = 'none';
+    }
+}
+function renderLearningPlan() {
+  if (!learningPlan) return;
+  document.getElementById('learnPlanWrap').style.display = 'block';
+  document.getElementById('learnMonthTitle').textContent = learningPlan.planTitle || 'Aylıq Plan';
+  // Build calendar
+  const cal = document.getElementById('learnCalendar');
+  cal.innerHTML = '';
+  const allDays = [];
+  (learningPlan.weeks || []).forEach(w => (w.days || []).forEach(d => allDays.push(d)));
+  allDays.forEach(dayData => {
+    const done = learnCompletedDays.has(dayData.day);
+    const div = document.createElement('div');
+    div.className = 'cal-day' + (done ? ' done' : '');
+    div.title = dayData.shortTitle || dayData.title;
+    div.innerHTML = `<span class="cal-day-num">${dayData.day}</span>${done ? '<span class="cal-day-dot"></span>' : ''}`;
+    div.onclick = () => {
+      document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active-day'));
+      div.classList.add('active-day');
+      showLearnDay(dayData);
+    };
+    cal.appendChild(div);
+  });
+  updateLearnProgress(allDays.length);
+  document.getElementById('learnMonthBadge').textContent = `${learnCompletedDays.size}/${allDays.length} gün`;
+}
+
+function updateLearnProgress(total) {
+  const done = learnCompletedDays.size;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('learnProgressFill').style.width = pct + '%';
+  document.getElementById('learnProgressText').textContent = pct + '%';
+  const statDone = document.getElementById('statDone');
+  const statLeft = document.getElementById('statLeft');
+  const statPct = document.getElementById('statPct');
+  if (statDone) statDone.textContent = done;
+  if (statLeft) statLeft.textContent = Math.max(0, total - done);
+  if (statPct) statPct.textContent = pct + '%';
+}
+
+function showLearnDay(dayData) {
+
+    const detail = document.getElementById('learnDayDetail');
+
+    const quizArr = Array.isArray(dayData.quiz) ? dayData.quiz : [];
+
+    const quiz = quizArr.map((q, qi) => `
+  <div class="quiz-item">
+    <div class="quiz-q">${qi+1}. ${q.q}</div>
+    <div class="quiz-options">
+      ${(q.options||[]).map((opt, oi) =>
+        `<button class="learn-quiz-btn"
+        onclick="checkQuizAnswer(this,${oi},${q.answer})">
+        ${String.fromCharCode(65+oi)}. ${opt}</button>`
+    ).join('')}
+    </div>
+  </div>
+`).join('');
+}
+
+function checkQuizAnswer(btn, selected, correct) {
+  const parent = btn.closest('.quiz-options');
+  parent.querySelectorAll('.learn-quiz-btn').forEach(b => b.disabled = true);
+  if (selected === correct) {
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    parent.children[correct].classList.add('correct');
+  }
+}
+
+async function markDayDone(dayNum) {
+  learnCompletedDays.add(dayNum);
+  // Save progress
+  if (learnCurrentCvId) {
+    try {
+      localStorage.setItem('learn_progress_' + learnCurrentCvId, JSON.stringify([...learnCompletedDays]));
+    } catch(e) {}
+  }
+  renderLearningPlan();
+  // Refresh detail
+  const allDays = [];
+  (learningPlan.weeks || []).forEach(w => (w.days || []).forEach(d => allDays.push(d)));
+  const day = allDays.find(d => d.day === dayNum);
+  if (day) showLearnDay(day);
+}
+
+async function addLearnedSkillsToCV() {
+  if (!learningPlan || learnCompletedDays.size === 0) {
+    alert('Hələ heç bir gün tamamlanmayıb!');
+    return;
+  }
+  // Collect topics from completed days as skills
+  const allDays = [];
+  (learningPlan.weeks || []).forEach(w => (w.days || []).forEach(d => allDays.push(d)));
+  const completedTopics = allDays
+    .filter(d => learnCompletedDays.has(d.day))
+    .map(d => d.shortTitle || d.title)
+    .slice(0, 5); // max 5 skills
+  completedTopics.forEach(topic => {
+    if (!skills.includes(topic)) {
+      skills.push(topic);
+    }
+  });
+  renderSkillTags();
+  updateLivePreview();
+  showPage('template');
+  showPageAlert('alertTemplate', 'success', `✅ ${completedTopics.length} bacarıq CV-yə əlavə edildi! CV şablonunu yeniləyin.`);
+}
+
+// ============================================================
+// BENCHMARK in Analysis Result
+// ============================================================
+const _origRenderAnalysisResult = typeof renderAnalysisResult === 'function' ? renderAnalysisResult : null;
+
+// Inject benchmark into analysis page after results
+function injectBenchmarkAfterAnalysis(atsScore) {
+  const resultEl = document.getElementById('analysisResult') || document.querySelector('.result-grid');
+  if (!resultEl) return;
+  let bEl = document.getElementById('analysisBenchmark');
+  if (!bEl) {
+    bEl = document.createElement('div');
+    bEl.id = 'analysisBenchmark';
+    bEl.style.cssText = 'margin-top:16px;background:linear-gradient(135deg,#1e3a2f,#14532d);border-radius:14px;padding:20px 24px;color:white;display:none;';
+    bEl.innerHTML = `
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.5);margin-bottom:8px;">🌍 Azərbaycan üzrə Benchmark</div>
+      <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:8px;">
+        <div id="benchPercentVal" style="font-size:36px;font-weight:800;font-family:'Fraunces',serif;color:#4ade80;">—</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.8);">İstifadəçilərin önündəsiniz</div>
+          <div id="benchRankVal" style="font-size:12px;color:rgba(255,255,255,0.5);"></div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:100px;height:8px;overflow:hidden;margin-bottom:10px;">
+        <div id="benchBarVal" style="height:100%;background:linear-gradient(90deg,#4ade80,#22c55e);border-radius:100px;transition:width 1s ease;width:0%;"></div>
+      </div>
+      <div id="benchMsgVal" style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;"></div>`;
+    resultEl.parentElement?.appendChild(bEl);
+  }
+  showBenchmarkInAnalysis(atsScore);
+}
+
+// Monkey-patch the analysis display
+const _origDisplayAnalysis = window.displayAnalysisResult;
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVPro — Daxil ol / Qeydiyyat</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-50: #f0fdf4; --green-100: #dcfce7; --green-200: #bbf7d0;
+    --green-400: #4ade80; --green-500: #22c55e; --green-600: #16a34a;
+    --green-700: #15803d; --green-800: #166534; --green-900: #14532d;
+    --white: #ffffff; --gray-50: #f9fafb; --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-400: #9ca3af;
+    --gray-500: #6b7280; --gray-600: #4b5563; --gray-700: #374151;
+    --gray-800: #1f2937; --gray-900: #111827;
+    --red-500: #ef4444; --red-50: #fef2f2; --red-200: #fecaca;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--gray-50);
+    min-height: 100vh; display: flex;
+  }
+
+  /* LEFT PANEL */
+  .auth-left {
+    width: 48%; background: linear-gradient(160deg, var(--green-800), var(--green-900));
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 56px; position: relative; overflow: hidden;
+  }
+  @media (max-width: 900px) { .auth-left { display: none; } .auth-right { width: 100%; } }
+  .auth-left-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(74,222,128,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(22,163,74,0.2) 0%, transparent 50%);
+  }
+  .auth-left-content { position: relative; z-index: 1; }
+  .auth-logo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 64px;
+  }
+  .auth-logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-logo-icon svg { width: 22px; height: 22px; fill: white; }
+  .auth-logo-text { font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+  .auth-tagline {
+    font-family: 'Fraunces', serif; font-size: 38px; font-weight: 700;
+    color: white; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 20px;
+  }
+  .auth-tagline em { font-style: italic; color: var(--green-400); }
+  .auth-desc {
+    font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.7; max-width: 340px;
+  }
+  .auth-features { position: relative; z-index: 1; }
+  .auth-feature-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .auth-feature-item:last-child { border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .auth-feature-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(74,222,128,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .auth-feature-icon svg { width: 16px; height: 16px; }
+  .auth-feature-text { font-size: 13px; color: rgba(255,255,255,0.8); font-weight: 500; }
+
+  /* RIGHT PANEL */
+  .auth-right {
+    width: 52%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 48px 5%; min-height: 100vh;
+  }
+  .auth-card {
+    width: 100%; max-width: 440px;
+  }
+  .auth-card-header { margin-bottom: 36px; }
+  .auth-card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 30px; font-weight: 700; color: var(--gray-900);
+    letter-spacing: -1px; margin-bottom: 8px;
+  }
+  .auth-card-sub {
+    font-size: 14px; color: var(--gray-500); line-height: 1.6;
+  }
+
+  /* TABS */
+  .auth-tabs {
+    display: flex; background: var(--gray-100); border-radius: 10px;
+    padding: 4px; margin-bottom: 32px;
+  }
+  .auth-tab {
+    flex: 1; padding: 10px; text-align: center; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: var(--gray-500);
+    border-radius: 7px; transition: all 0.2s; border: none; background: none;
+    font-family: inherit;
+  }
+  .auth-tab.active {
+    background: white; color: var(--gray-900);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--gray-700); margin-bottom: 7px;
+  }
+  .form-input {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid var(--gray-200); border-radius: 10px;
+    font-family: inherit; font-size: 15px; color: var(--gray-900);
+    background: white; transition: all 0.2s; outline: none;
+  }
+  .form-input:hover { border-color: var(--gray-300); }
+  .form-input:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+  .form-input.error { border-color: var(--red-500); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+  .form-input::placeholder { color: var(--gray-400); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .input-hint {
+    font-size: 12px; color: var(--gray-400); margin-top: 5px;
+  }
+  .input-error {
+    font-size: 12px; color: var(--red-500); margin-top: 5px; display: none;
+  }
+
+  .btn-submit {
+    width: 100%; padding: 14px;
+    background: var(--green-600); color: white;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 700;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { background: var(--green-700); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(22,163,74,0.35); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin: 20px 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--gray-200); }
+  .divider-text { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+
+  .auth-switch {
+    text-align: center; font-size: 14px; color: var(--gray-500); margin-top: 24px;
+  }
+  .auth-switch a { color: var(--green-600); font-weight: 600; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 20px;
+    font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px;
+  }
+  .alert.success {
+    background: var(--green-50); border: 1px solid var(--green-200); color: var(--green-800);
+  }
+  .alert.error {
+    background: var(--red-50); border: 1px solid var(--red-200); color: #b91c1c;
+  }
+  .alert.show { display: flex; }
+
+  /* BACK LINK */
+  .back-link {
+    position: fixed; top: 24px; left: 24px; z-index: 10;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: white;
+    text-decoration: none; opacity: 0.75; transition: opacity 0.2s;
+  }
+  .back-link:hover { opacity: 1; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  Ana səhifə
+</a>
+
+<!-- LEFT -->
+<div class="auth-left">
+  <div class="auth-left-bg"></div>
+  <div class="auth-left-content">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 13h8v1.5H8V13zm0 3h6v1.5H8V16zm0-6h3v1.5H8V10z"/></svg>
+      </div>
+      <div class="auth-logo-text">CVPro</div>
+    </div>
+    <h2 class="auth-tagline">Karyeranızın<br><em>ən güclü</em><br>aləti</h2>
+    <p class="auth-desc">AI ilə CV-nizi analiz edin, iş elanları ilə uyğunluğunu yoxlayın, peşəkar şablonlar yaradın.</p>
+  </div>
+  <div class="auth-features">
+    <div class="auth-feature-item">
+      <div class="auth-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg>
+      </div>
+      <div class="auth-feature-text">AI ilə dərin CV analizi</div>
+    </div>
+    <div class="auth-feature-item">
+      <div class="auth-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="auth-feature-text">ATS uyğunluq xalı</div>
+    </div>
+    <div class="auth-feature-item">
+      <div class="auth-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      </div>
+      <div class="auth-feature-text">Peşəkar CV şablonları</div>
+    </div>
+    <div class="auth-feature-item">
+      <div class="auth-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      <div class="auth-feature-text">İş elanı uyğunluq analizi</div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="auth-right">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <h1 class="auth-card-title" id="cardTitle">Xoş gəldiniz</h1>
+      <p class="auth-card-sub" id="cardSub">Hesabınıza daxil olun</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Daxil ol</button>
+      <button class="auth-tab" id="registerTab" onclick="switchTab('register')">Qeydiyyat</button>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">E-poçt ünvanı</label>
+        <input type="email" id="loginEmail" class="form-input" placeholder="example@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Şifrə</label>
+        <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit" id="loginBtn">
+        <div class="spinner" id="loginSpinner"></div>
+        <span id="loginBtnText">Daxil ol</span>
+        <svg id="loginArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Ad Soyad</label>
+        <input type="text" id="regFullName" class="form-input" placeholder="Əli Hüseynov" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-poçt ünvanı</label>
+        <input type="email" id="regEmail" class="form-input" placeholder="example@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Şifrə</label>
+        <input type="password" id="regPassword" class="form-input" placeholder="Minimum 6 simvol" required minlength="6">
+        <div class="input-hint">Minimum 6 simvol olmalıdır</div>
+      </div>
+      <button type="submit" class="btn-submit" id="registerBtn">
+        <div class="spinner" id="registerSpinner"></div>
+        <span id="registerBtnText">Hesab yarat</span>
+        <svg id="registerArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </form>
+
+    <div class="auth-switch" id="switchText">
+      Hesabınız yoxdur? <a href="#" onclick="switchTab('register');return false;">Qeydiyyatdan keçin</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:8080';
+
+function switchTab(tab) {
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  const cardTitle = document.getElementById('cardTitle');
+  const cardSub = document.getElementById('cardSub');
+  const switchText = document.getElementById('switchText');
+  clearAlert();
+  if (tab === 'login') {
+    loginForm.style.display = 'block'; registerForm.style.display = 'none';
+    loginTab.classList.add('active'); registerTab.classList.remove('active');
+    cardTitle.textContent = 'Xoş gəldiniz'; cardSub.textContent = 'Hesabınıza daxil olun';
+    switchText.innerHTML = 'Hesabınız yoxdur? <a href="#" onclick="switchTab(\'register\');return false;">Qeydiyyatdan keçin</a>';
+  } else {
+    loginForm.style.display = 'none'; registerForm.style.display = 'block';
+    registerTab.classList.add('active'); loginTab.classList.remove('active');
+    cardTitle.textContent = 'Hesab yaradın'; cardSub.textContent = 'CVPro-ya qeydiyyatdan keçin';
+    switchText.innerHTML = 'Artıq hesabınız var? <a href="#" onclick="switchTab(\'login\');return false;">Daxil olun</a>';
+  }
+}
+
+function showAlert(type, msg) {
+  const box = document.getElementById('alertBox');
+  box.className = `alert ${type} show`;
+  box.innerHTML = (type === 'success'
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+  ) + `<span>${msg}</span>`;
+}
+
+function clearAlert() {
+  const box = document.getElementById('alertBox');
+  box.className = 'alert'; box.innerHTML = '';
+}
+
+function setLoading(form, loading) {
+  if (form === 'login') {
+    document.getElementById('loginBtn').disabled = loading;
+    document.getElementById('loginSpinner').style.display = loading ? 'block' : 'none';
+    document.getElementById('loginBtnText').textContent = loading ? 'Yüklənir...' : 'Daxil ol';
+    document.getElementById('loginArrow').style.display = loading ? 'none' : 'block';
+  } else {
+    document.getElementById('registerBtn').disabled = loading;
+    document.getElementById('registerSpinner').style.display = loading ? 'block' : 'none';
+    document.getElementById('registerBtnText').textContent = loading ? 'Yaradılır...' : 'Hesab yarat';
+    document.getElementById('registerArrow').style.display = loading ? 'none' : 'block';
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault(); clearAlert();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  setLoading('login', true);
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'E-poçt və ya şifrə yanlışdır');
+    localStorage.setItem('cvpro_token', data.token);
+    localStorage.setItem('cvpro_user', JSON.stringify({ email: data.email, fullName: data.fullName }));
+    showAlert('success', 'Uğurla daxil oldunuz! Yönləndirilirsiniz...');
+    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+  } catch (err) {
+    showAlert('error', err.message);
+  } finally {
+    setLoading('login', false);
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault(); clearAlert();
+  const fullName = document.getElementById('regFullName').value;
+  const email = document.getElementById('regEmail').value;
+  const password = document.getElementById('regPassword').value;
+  if (password.length < 6) { showAlert('error', 'Şifrə minimum 6 simvol olmalıdır'); return; }
+  setLoading('register', true);
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/register`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ fullName, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Qeydiyyat zamanı xəta baş verdi');
+    localStorage.setItem('cvpro_token', data.token);
+    localStorage.setItem('cvpro_user', JSON.stringify({ email: data.email, fullName: data.fullName }));
+    showAlert('success', 'Hesabınız yaradıldı! Yönləndirilirsiniz...');
+    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+  } catch (err) {
+    showAlert('error', err.message);
+  } finally {
+    setLoading('register', false);
+  }
+}
+
+// Session expired message
+const expiredMsg = sessionStorage.getItem('cvpro_expired_msg');
+if (expiredMsg) {
+  sessionStorage.removeItem('cvpro_expired_msg');
+  showAlert('error', expiredMsg);
+}
+// Check if coming from #register
+if (window.location.hash === '#register') switchTab('register');
+// Redirect if already logged in
+if (localStorage.getItem('cvpro_token')) window.location.href = 'dashboard.html';
+</script>
+</body>
+</html>
